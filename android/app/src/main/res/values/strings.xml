@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lumen</string>
+    <string name="widget_label">Lumen</string>
+    <string name="widget_description">Start a new chat and see how many messages you have left today.</string>
+    <string name="widget_title">Ask Lumen</string>
+    <string name="widget_new_chat">New chat</string>
+    <string name="widget_set_up">Tap to set up</string>
+    <string name="widget_offline">Can\'t reach Lumen</string>
+    <string name="widget_no_limit">No daily limit</string>
+    <string name="setup_title">Connect Lumen</string>
+    <string name="setup_intro">The widget opens Lumen and shows how many messages you have left today. Create a personal API key in Lumen, then paste it here.</string>
+    <string name="setup_app_url">Lumen app address</string>
+    <string name="setup_api_url">Lumen server address</string>
+    <string name="setup_api_key">API key</string>
+    <string name="setup_save">Save and connect</string>
+    <string name="setup_open">Open Lumen</string>
+    <string name="setup_get_key">Get a key: Settings, Developers</string>
+    <string name="setup_bad_key">That does not look like a Lumen API key (it starts with lmn_).</string>
+    <string name="setup_bad_url">Use a full address, like https://lumen.example.com</string>
+    <string name="setup_checking">Checking…</string>
+    <string name="setup_refused">The key was refused. Create a new one in Lumen and paste it again.</string>
+    <string name="setup_offline">Cannot reach the server. Check the address and your connection.</string>
+    <string name="setup_widget_hint">Connected. Long-press your home screen, choose Widgets, and add Lumen.</string>
+</resources>

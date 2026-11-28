@@ -1,0 +1,25 @@
+# Render Blueprint for the Lumen API (one free web service). Only fixed, non-secret settings live here.
+# Everything else (database, keys, addresses) is added once in the Render dashboard with
+# Environment → "Add from .env", from server/.env. See docs/DEPLOY.md.
+services:
+  - type: web
+    name: lumen-api
+    runtime: node
+    plan: free
+    # Singapore is the closest Render region to the MongoDB Atlas cluster in Mumbai.
+    region: singapore
+    rootDir: server
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Render puts one proxy in front of the app; needed for real client IPs and rate limits.
+      - key: TRUST_PROXY
+        value: "1"
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata

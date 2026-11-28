@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Lumen orb: a warm diya glow. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="40dp" android:height="40dp" android:viewportWidth="40" android:viewportHeight="40">
+    <path android:pathData="M20,2a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="14" android:centerY="12" android:gradientRadius="26">
+                <item android:offset="0" android:color="#FFFDE68A" />
+                <item android:offset="0.55" android:color="#FFF59E0B" />
+                <item android:offset="1" android:color="#FFB45309" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#B3FFF7D6" android:pathData="M20,10c2.4,4 4,6.8 4,9.6a4,4 0,0 1,-8 0c0,-2.8 1.6,-5.6 4,-9.6z" />
+</vector>

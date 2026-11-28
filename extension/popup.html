@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Lumen</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { width: 380px; }
+    header { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .icon-btn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; border: 0; background: none; color: var(--ink3); cursor: pointer; }
+    .icon-btn:hover { background: var(--s1); color: var(--ink); }
+    main { padding: 12px 14px 14px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+    .page { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: 10px; background: var(--s1); }
+    .page b { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .quote { border-left: 2px solid var(--accent); padding-left: 8px; color: var(--ink2); font-size: 12px; max-height: 60px; overflow: hidden; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .row { display: flex; gap: 8px; align-items: flex-end; }
+    .thread { max-height: 300px; overflow-y: auto; padding-right: 2px; }
+    .q { align-self: flex-end; max-width: 85%; background: var(--s1); border-radius: 12px 12px 4px 12px; padding: 6px 10px; font-size: 13px; white-space: pre-wrap; }
+    footer { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="brand"><img src="icons/icon-32.png" alt="" />Lumen</span>
+    <button class="icon-btn" id="settings" type="button" aria-label="Extension settings" title="Settings">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+    </button>
+  </header>
+  <main>
+    <section id="setup" class="stack" hidden>
+      <p style="margin:0">Connect the extension to your Lumen account with a personal API key. It takes a minute.</p>
+      <div><button class="btn primary" id="open-setup" type="button">Set up</button></div>
+    </section>
+    <section id="blocked" class="stack" hidden>
+      <p style="margin:0">Lumen can’t read this kind of page (browser pages, the extension store, or local files). Open a website and try again.</p>
+    </section>
+    <section id="ask" class="stack" hidden>
+      <div class="page" aria-label="This page"><b id="page-title"></b><span class="muted" id="page-host"></span></div>
+      <div class="quote" id="selection" hidden aria-label="Selected text"></div>
+      <div id="thread" class="thread stack" aria-live="polite"></div>
+      <div id="error" class="alert" role="alert" hidden></div>
+      <div class="chips" id="chips" aria-label="Quick questions">
+        <button class="chip" type="button">Summarise this page</button>
+        <button class="chip" type="button">Explain it simply</button>
+        <button class="chip" type="button">Key points as a list</button>
+        <button class="chip" type="button">Say it in simple Bengali</button>
+      </div>
+      <form id="form" class="row">
+        <textarea id="question" rows="2" aria-label="Your question" placeholder="Ask about this page…" maxlength="8000"></textarea>
+        <button class="btn primary" id="send" type="submit">Ask</button>
+      </form>
+      <footer>
+        <span class="muted" id="usage"></span>
+        <a id="open" href="#" target="_blank" rel="noopener" hidden>Open in Lumen</a>
+      </footer>
+    </section>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

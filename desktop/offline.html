@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'" />
+  <title>Lumen</title>
+  <style>
+    :root { --bg: #FAF8F5; --ink: #1C1917; --ink2: #57534E; --accent: #F59E0B; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #141210; --ink: #F5F2ED; --ink2: #C9C2B8; } }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--ink); font: 15px/1.6 "Segoe UI", system-ui, sans-serif; }
+    main { max-width: 420px; padding: 24px; }
+    img { width: 64px; height: 64px; border-radius: 16px; }
+    h1 { font-size: 26px; letter-spacing: -0.02em; margin: 20px 0 8px; }
+    p { color: var(--ink2); margin: 0; }
+    button { margin-top: 24px; height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--accent); color: #1C1917; font: 600 15px "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="assets/icon-512.png" alt="" />
+    <h1>Can't reach Lumen right now</h1>
+    <p>Check your connection. If the server was asleep it wakes up in under a minute; this page tries again by itself.</p>
+    <button type="button" id="retry">Try again</button>
+  </main>
+  <script>
+    const app = new URLSearchParams(location.search).get('app');
+    const retry = () => { if (app && /^https?:/.test(app)) location.href = app; };
+    document.getElementById('retry').addEventListener('click', retry);
+    setTimeout(retry, 20000);
+  </script>
+</body>
+</html>

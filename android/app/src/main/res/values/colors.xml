@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Diya tokens (same as the web app). Dark values live in values-night. -->
+<resources>
+    <color name="bg">#FAF8F5</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surface_1">#F3EFE9</color>
+    <color name="ink">#1C1917</color>
+    <color name="ink_2">#57534E</color>
+    <color name="ink_3">#78716C</color>
+    <color name="line">#1A1C1917</color>
+    <color name="accent">#F59E0B</color>
+    <color name="accent_ink">#B45309</color>
+    <color name="on_accent">#1C1917</color>
+    <color name="danger">#DC2626</color>
+    <color name="success">#15803D</color>
+    <color name="plate">#141210</color>
+</resources>

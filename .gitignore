@@ -1,0 +1,21 @@
+node_modules/
+.env
+.env.*
+!.env.example
+!.env.local.example
+dist/
+.next/
+.vercel/
+coverage/
+*.log
+
+# Phase P: database backups hold real user data; evaluation reports hold AI answers.
+server/backups/
+server/eval/reports/
+.next-*/
+
+# Phase Y: Android build output and local SDK settings.
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties

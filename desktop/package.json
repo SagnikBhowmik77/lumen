@@ -1,0 +1,13 @@
+{
+  "name": "lumen-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lumen for the desktop: the Lumen web app in its own window, with a tray icon and a quick-ask shortcut.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.3.2"
+  }
+}

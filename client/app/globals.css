@@ -1,0 +1,276 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================================
+   Diya design tokens. Values are RGB triplets so Tailwind can add alpha (bg-lumen-500/20).
+   The style guide at /design shows every one. Rules: one accent, warm-tinted neutrals, radii /
+   shadows / spacing only from these tokens, glass and glow as accents only.
+   ========================================================================================== */
+:root {
+  /* Neutrals: greys with a hint of the brand's warmth. */
+  --stone-50: 250 248 245; --stone-100: 243 239 233; --stone-200: 232 225 216; --stone-300: 214 204 192;
+  --stone-400: 169 157 144; --stone-500: 122 111 100; --stone-600: 93 84 75; --stone-700: 69 62 55;
+  --stone-800: 46 41 36; --stone-900: 31 28 25; --stone-950: 20 18 16;
+  /* Layers: page → sidebar → cards → popovers, each a step apart. */
+  --bg: 250 248 245; --surface-1: 244 240 234; --surface-2: 255 255 255; --surface-3: 255 255 255;
+  --ink: 31 28 25; --ink-2: 93 84 75; --ink-3: 122 111 100;
+  --line: 69 52 30; --line-a: 0.11; --line-a-strong: 0.2;
+  --shadow: 58 40 20;
+  --success: 30 142 94; --warning: 186 117 7; --danger: 200 48 48; --info: 47 111 178;
+  /* Motion. */
+  --dur-fast: 120ms; --dur-base: 200ms; --dur-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1); --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Glass (accent use only: floating bars, the composer over content). */
+  --glass: 255 253 250; --glass-a: 0.72;
+  color-scheme: light;
+}
+/* Dark mode is its own design: raised surfaces get lighter, colours slightly desaturated, mid
+   greys lifted so secondary text keeps AA contrast, no pure black or pure white. */
+.dark {
+  --stone-400: 173 161 148; --stone-500: 150 138 125;
+  --bg: 20 18 16; --surface-1: 25 23 20; --surface-2: 31 28 25; --surface-3: 40 36 32;
+  --ink: 237 231 223; --ink-2: 178 166 153; --ink-3: 150 138 125;
+  --line: 255 240 220; --line-a: 0.085; --line-a-strong: 0.16;
+  --shadow: 0 0 0;
+  --success: 86 196 140; --warning: 232 170 64; --danger: 240 112 112; --info: 112 164 224;
+  --glass: 31 28 25; --glass-a: 0.7;
+  color-scheme: dark;
+}
+
+/* The one accent (Diya saffron), plus the accents people can pick (Phase M). */
+:root, [data-accent="amber"] { --lumen-50: 253 246 236; --lumen-100: 251 233 207; --lumen-200: 248 211 160; --lumen-300: 245 190 107; --lumen-400: 240 164 58; --lumen-500: 232 137 12; --lumen-600: 196 111 6; --lumen-700: 154 86 8; --lumen-800: 115 64 10; }
+[data-accent="teal"] { --lumen-50: 240 253 250; --lumen-100: 204 251 241; --lumen-200: 153 246 228; --lumen-300: 94 234 212; --lumen-400: 45 212 191; --lumen-500: 20 184 166; --lumen-600: 13 148 136; --lumen-700: 15 118 110; --lumen-800: 17 94 89; }
+[data-accent="violet"] { --lumen-50: 245 243 255; --lumen-100: 237 233 254; --lumen-200: 221 214 254; --lumen-300: 196 181 253; --lumen-400: 167 139 250; --lumen-500: 139 92 246; --lumen-600: 124 58 237; --lumen-700: 109 40 217; --lumen-800: 91 33 182; }
+[data-accent="rose"] { --lumen-50: 255 241 242; --lumen-100: 255 228 230; --lumen-200: 254 205 211; --lumen-300: 253 164 175; --lumen-400: 251 113 133; --lumen-500: 244 63 94; --lumen-600: 225 29 72; --lumen-700: 190 18 60; --lumen-800: 159 18 57; }
+[data-accent="sky"] { --lumen-50: 240 249 255; --lumen-100: 224 242 254; --lumen-200: 186 230 253; --lumen-300: 125 211 252; --lumen-400: 56 189 248; --lumen-500: 14 165 233; --lumen-600: 2 132 199; --lumen-700: 3 105 161; --lumen-800: 7 89 133; }
+[data-accent="emerald"] { --lumen-50: 236 253 245; --lumen-100: 209 250 229; --lumen-200: 167 243 208; --lumen-300: 110 231 183; --lumen-400: 52 211 153; --lumen-500: 16 185 129; --lumen-600: 5 150 105; --lumen-700: 4 120 87; --lumen-800: 6 95 70; }
+/* Festival themes take over the accent while they are on (people can switch them off). */
+[data-season="durga"], [data-season="christmas"] { --lumen-50: 254 242 242; --lumen-100: 254 226 226; --lumen-200: 254 202 202; --lumen-300: 252 165 165; --lumen-400: 248 113 113; --lumen-500: 239 68 68; --lumen-600: 220 38 38; --lumen-700: 185 28 28; --lumen-800: 153 27 27; }
+[data-season="diwali"], [data-season="independence"], [data-season="republic"] { --lumen-50: 255 247 237; --lumen-100: 255 237 213; --lumen-200: 254 215 170; --lumen-300: 253 186 116; --lumen-400: 251 146 60; --lumen-500: 249 115 22; --lumen-600: 234 88 12; --lumen-700: 194 65 12; --lumen-800: 154 52 18; }
+[data-season="holi"] { --lumen-50: 253 244 255; --lumen-100: 250 232 255; --lumen-200: 245 208 254; --lumen-300: 240 171 252; --lumen-400: 232 121 249; --lumen-500: 217 70 239; --lumen-600: 192 38 211; --lumen-700: 162 28 175; --lumen-800: 134 25 143; }
+[data-season="eid"] { --lumen-50: 236 253 245; --lumen-100: 209 250 229; --lumen-200: 167 243 208; --lumen-300: 110 231 183; --lumen-400: 52 211 153; --lumen-500: 16 185 129; --lumen-600: 5 150 105; --lumen-700: 4 120 87; --lumen-800: 6 95 70; }
+[data-season="newyear"] { --lumen-50: 240 249 255; --lumen-100: 224 242 254; --lumen-200: 186 230 253; --lumen-300: 125 211 252; --lumen-400: 56 189 248; --lumen-500: 14 165 233; --lumen-600: 2 132 199; --lumen-700: 3 105 161; --lumen-800: 7 89 133; }
+[data-season="boishakh"] { --lumen-50: 255 241 242; --lumen-100: 255 228 230; --lumen-200: 254 205 211; --lumen-300: 253 164 175; --lumen-400: 251 113 133; --lumen-500: 244 63 94; --lumen-600: 225 29 72; --lumen-700: 190 18 60; --lumen-800: 159 18 57; }
+[data-season="saraswati"] { --lumen-50: 254 252 232; --lumen-100: 254 249 195; --lumen-200: 254 240 138; --lumen-300: 253 224 71; --lumen-400: 250 204 21; --lumen-500: 234 179 8; --lumen-600: 202 138 4; --lumen-700: 161 98 7; --lumen-800: 133 77 14; }
+
+html, body { height: 100%; }
+body { @apply bg-bg text-ink antialiased; }
+::selection { background: rgb(var(--lumen-500) / 0.22); }
+
+/* Typography: balanced headings, pretty paragraphs, tabular numbers where asked. */
+h1, h2, h3, h4 { text-wrap: balance; }
+p, li, blockquote, figcaption { text-wrap: pretty; }
+.tabular { font-variant-numeric: tabular-nums; }
+
+/* Focus: always visible for keyboards, never for mouse clicks. */
+:where(a, button, [role="button"], [role="tab"], [role="menuitem"], summary, select, input, textarea):focus-visible {
+  outline: 2px solid rgb(var(--lumen-500)); outline-offset: 2px;
+}
+
+/* Grain: a faint noise over large backgrounds so gradients never look flat or plastic. */
+.grain { position: relative; isolation: isolate; }
+.grain::after {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0.05; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark .grain::after { opacity: 0.07; mix-blend-mode: screen; }
+/* Glass (accents only). */
+.glass { background: rgb(var(--glass) / var(--glass-a)); backdrop-filter: saturate(1.4) blur(14px); -webkit-backdrop-filter: saturate(1.4) blur(14px); }
+html.low-data .glass { backdrop-filter: none; background: rgb(var(--surface-2)); }
+/* A subtle gradient border for featured cards. */
+.edge-glow { border: 1px solid transparent; background: linear-gradient(rgb(var(--surface-2)), rgb(var(--surface-2))) padding-box, linear-gradient(140deg, rgb(var(--lumen-400) / 0.55), rgb(var(--line) / var(--line-a)) 40%, rgb(var(--line) / var(--line-a)) 70%, rgb(var(--lumen-300) / 0.35)) border-box; }
+/* Spotlight: a soft glow that follows the pointer on cards (desktop only; --mx / --my set in JS). */
+.spotlight { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .spotlight::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity var(--dur-base) var(--ease-out);
+    background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--lumen-500) / 0.09), transparent 70%); }
+  .spotlight:hover::before { opacity: 1; }
+}
+/* Skeletons. */
+.skeleton { background: linear-gradient(90deg, rgb(var(--line) / 0.06) 0%, rgb(var(--line) / 0.13) 50%, rgb(var(--line) / 0.06) 100%); background-size: 200% 100%; @apply animate-shimmer rounded-md; }
+/* Scrollbars that do not shout. */
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--line) / 0.22) transparent; }
+
+/* Chat wallpapers (soft, so text stays readable). Phase T: low-data mode drops them. */
+html.low-data [data-wallpaper] { background: none !important; }
+.wallpaper-dawn { background: linear-gradient(160deg, rgb(var(--lumen-50)) 0%, #fff7ed 45%, #fdf2f8 100%); }
+.wallpaper-ocean { background: linear-gradient(170deg, #eff6ff 0%, #ecfeff 60%, #f0fdfa 100%); }
+.wallpaper-forest { background: linear-gradient(170deg, #f0fdf4 0%, #ecfccb 70%, #fefce8 100%); }
+/* Kantha: rows of small running stitches, like Bengal's kantha embroidery. */
+.wallpaper-kantha { background-color: #fffbf5; background-image: radial-gradient(ellipse 3.5px 1px at 6px 12px, rgb(var(--lumen-500) / 0.45) 95%, transparent 100%); background-size: 14px 26px; }
+.wallpaper-dots { background-color: rgb(var(--bg)); background-image: radial-gradient(rgb(var(--lumen-400) / 0.35) 1.2px, transparent 1.2px); background-size: 18px 18px; }
+.dark .wallpaper-dawn, .dark .wallpaper-ocean, .dark .wallpaper-forest { background: linear-gradient(170deg, rgb(var(--bg)) 0%, rgb(var(--lumen-700) / 0.16) 100%); }
+.dark .wallpaper-kantha { background-color: rgb(var(--bg)); background-image: radial-gradient(ellipse 3.5px 1px at 6px 12px, rgb(var(--lumen-400) / 0.22) 95%, transparent 100%); }
+.dark .wallpaper-dots { background-color: rgb(var(--bg)); background-image: radial-gradient(rgb(var(--lumen-400) / 0.18) 1.2px, transparent 1.2px); }
+/* Festival pattern (alpana / rangoli inspired): faint petal rings, only while a festival theme is on. */
+.festive-pattern { position: relative; isolation: isolate; }
+[data-season] .festive-pattern::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background-image:
+  radial-gradient(circle at 50% 50%, rgb(var(--lumen-500) / 0.10) 0 3px, transparent 3.5px),
+  repeating-conic-gradient(from 0deg at 50% 50%, rgb(var(--lumen-500) / 0.06) 0 10deg, transparent 10deg 30deg),
+  radial-gradient(circle at 50% 50%, transparent 0 20px, rgb(var(--lumen-500) / 0.08) 20.5px 21.5px, transparent 22px 100%);
+  background-size: 72px 72px; -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 70%); mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 70%); }
+html.low-data [data-season] .festive-pattern::before { display: none; }
+
+/* Accessibility. */
+.dyslexic body { font-family: 'Lexend', var(--font-geist-sans), sans-serif; letter-spacing: 0.02em; word-spacing: 0.08em; }
+.dyslexic .md { line-height: 1.85; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; } }
+.large-touch button, .large-touch select, .large-touch input:not([type="checkbox"]):not([type="radio"]), .large-touch [role="menuitem"], .large-touch a.rounded-lg { min-height: 2.75rem; min-width: 2.75rem; }
+.large-touch input[type="checkbox"], .large-touch input[type="radio"] { width: 1.4rem; height: 1.4rem; }
+.hc body { background: #fff; color: #000; }
+.hc.dark body { background: #000; color: #fff; }
+.hc .text-stone-400, .hc .text-stone-500, .hc .text-stone-600, .hc .text-ink-2, .hc .text-ink-3 { color: #1c1917 !important; }
+.hc.dark .text-stone-400, .hc.dark .text-stone-500, .hc.dark .text-stone-600, .hc.dark .text-ink-2, .hc.dark .text-ink-3 { color: #e7e5e4 !important; }
+.hc [class*="border-stone-"], .hc [class*="border-line"] { border-color: #44403c !important; }
+.hc.dark [class*="border-stone-"], .hc.dark [class*="border-line"] { border-color: #d6d3d1 !important; }
+.hc a { text-decoration: underline; }
+.hc *:focus-visible { outline: 3px solid #facc15 !important; outline-offset: 2px; }
+
+/* Replies are Markdown: comfortable reading (line-height 1.7, ~70 characters a line). */
+.md { @apply break-words; line-height: 1.7; }
+.md > * + * { margin-top: 0.85em; }
+.md h1, .md h2, .md h3, .md h4 { @apply font-semibold text-ink; letter-spacing: -0.015em; line-height: 1.3; margin-top: 1.4em; }
+.md > :first-child { margin-top: 0; }
+.md h1 { @apply text-xl; } .md h2 { @apply text-lg; } .md h3 { @apply text-base; }
+.md ul { @apply list-disc pl-6; } .md ol { @apply list-decimal pl-6; }
+.md li + li { margin-top: 0.3em; } .md li::marker { color: rgb(var(--ink-3)); }
+.md strong { @apply font-semibold text-ink; }
+.md a { @apply text-lumen-700 underline decoration-lumen-500/40 underline-offset-2 transition-colors hover:decoration-lumen-500 dark:text-lumen-300; }
+.md code { @apply rounded-sm border border-line bg-surface-1 px-1 py-px font-mono text-[0.86em]; }
+.md pre { @apply overflow-x-auto rounded-lg border border-line bg-surface-1 p-4 font-mono text-[0.85rem] leading-relaxed; }
+.md pre code, .dark .md pre code { @apply border-0 bg-transparent p-0; }
+.md blockquote { @apply border-l-2 border-lumen-400 pl-4 text-ink-2; }
+.md hr { @apply my-6 border-line; }
+.md table { @apply w-full border-separate border-spacing-0 overflow-hidden rounded-lg border border-line text-sm; }
+.md th { @apply bg-surface-1 px-3 py-2 text-left font-semibold; }
+.md td { @apply border-t border-line px-3 py-2 align-top; }
+.md th + th, .md td + td { @apply border-l border-line; }
+.md tbody tr:hover td { background: rgb(var(--lumen-500) / 0.04); }
+/* Indic scripts get a little more room between lines. */
+.md:lang(bn), .md:lang(hi), .md :lang(bn), .md :lang(hi) { line-height: 1.85; }
+
+/* Streaming: new text fades in softly (opacity + slight blur) instead of a jumpy cursor. */
+.streaming-fade > :last-child { animation: word-in 420ms var(--ease-out) both; }
+.caret::after { content: ''; display: inline-block; width: 0.45em; height: 0.45em; margin-left: 0.3em; border-radius: 999px; vertical-align: middle;
+  background: rgb(var(--lumen-500)); box-shadow: 0 0 10px rgb(var(--lumen-500) / 0.6); animation: caret-breathe 1.2s ease-in-out infinite; }
+@keyframes caret-breathe { 0%, 100% { opacity: 0.35; transform: scale(0.8); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes word-in { from { opacity: 0; filter: blur(4px); } to { opacity: 1; filter: blur(0); } }
+
+/* ---------------------------------------------------------------------------------------------
+   The orb (components/Orb.js). One accent, warm light, motion that tells you the state. */
+.orb { position: relative; display: inline-grid; place-items: center; width: var(--orb); height: var(--orb); flex-shrink: 0; }
+.orb-core { position: relative; width: 100%; height: 100%; border-radius: 9999px; overflow: hidden;
+  background: radial-gradient(circle at 36% 30%, rgb(var(--lumen-100)) 0%, rgb(var(--lumen-400)) 34%, rgb(var(--lumen-600)) 72%, rgb(var(--lumen-800)) 100%);
+  box-shadow: 0 0 calc(var(--orb) * 0.45) rgb(var(--lumen-500) / 0.28), inset 0 -2px 6px rgb(var(--lumen-800) / 0.35);
+  animation: orb-breathe 4.2s ease-in-out infinite; }
+.orb-swirl { position: absolute; inset: -30%; opacity: 0;
+  background: conic-gradient(from 0deg, transparent 0 20%, rgb(255 248 238 / 0.75) 30%, transparent 45% 70%, rgb(var(--lumen-200) / 0.7) 82%, transparent 92%);
+  filter: blur(calc(var(--orb) * 0.08)); }
+.orb-shine { position: absolute; left: 18%; top: 12%; width: 38%; height: 30%; border-radius: 9999px; background: rgb(255 252 246 / 0.55); filter: blur(calc(var(--orb) * 0.05)); }
+.orb[data-state='thinking'] .orb-core { animation: orb-breathe 1.6s ease-in-out infinite; }
+.orb[data-state='thinking'] .orb-swirl { opacity: 1; animation: orb-spin 1.4s linear infinite; }
+.orb[data-state='speaking'] .orb-core { animation: none; transform: scale(calc(1 + var(--lvl) * 0.16)); transition: transform 90ms linear;
+  box-shadow: 0 0 calc(var(--orb) * (0.35 + var(--lvl) * 0.6)) rgb(var(--lumen-500) / calc(0.25 + var(--lvl) * 0.35)); }
+.orb[data-state='speaking'] .orb-swirl { opacity: calc(0.3 + var(--lvl) * 0.7); animation: orb-spin 3s linear infinite; }
+.orb-ripple { position: absolute; inset: 0; border-radius: 9999px; border: 1.5px solid rgb(var(--lumen-500) / 0.55); animation: orb-ripple 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes orb-breathe { 0%, 100% { transform: scale(0.96); filter: brightness(0.97); } 50% { transform: scale(1.03); filter: brightness(1.06); } }
+@keyframes orb-spin { to { transform: rotate(360deg); } }
+@keyframes orb-ripple { from { transform: scale(1); opacity: 0.9; } to { transform: scale(1.9); opacity: 0; } }
+html.low-data .orb-core, html.low-data .orb-swirl, html.low-data .orb-ripple { animation: none !important; }
+
+/* "Lumen is thinking…": a soft light sweeps across the words. */
+.thinking-text { background: linear-gradient(90deg, rgb(var(--ink-3)) 0%, rgb(var(--ink-3)) 35%, rgb(var(--lumen-500)) 50%, rgb(var(--ink-3)) 65%, rgb(var(--ink-3)) 100%);
+  background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: shimmer 2.2s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.reduce-motion .thinking-text, html.low-data .thinking-text { color: rgb(var(--ink-3)); background: none; }
+
+/* Shiki code colours: both themes ship as variables; pick by theme. Our surface stays the background. */
+.code-body pre.shiki { background: transparent !important; margin: 0; padding: 0; }
+.code-body .shiki span { color: var(--shiki-light); }
+.dark .code-body .shiki span { color: var(--shiki-dark); }
+
+/* Header tool row scrolls sideways on phones without a visible bar. */
+.scrollbar-none { scrollbar-width: none; }
+.scrollbar-none::-webkit-scrollbar { display: none; }
+
+/* Switching chats: a short cross-fade. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 180ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Replies read at about 70 characters a line. */
+.reply .md :is(p, li, blockquote, h1, h2, h3, h4) { max-width: 72ch; }
+
+/* Magnetic CTA: the transform is set from JS (useMagnetic); this eases it back. */
+.magnetic { transition-property: transform, background-color, box-shadow; transition-duration: 220ms; transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+
+/* Settings panels: native controls take the design tokens (beats per-panel stone utilities). */
+:is(.settings-body, .admin-body) { color: rgb(var(--ink)); }
+:is(.settings-body, .admin-body) select, :is(.settings-body, .admin-body) input:is([type="text"], [type="email"], [type="password"], [type="url"], [type="number"], [type="search"], [type="time"], [type="date"], [type="datetime-local"], :not([type])), :is(.settings-body, .admin-body) textarea {
+  border: 1px solid rgb(var(--line) / var(--line-a-strong)); background-color: rgb(var(--surface-1)); color: rgb(var(--ink)); border-radius: 10px;
+  min-height: 2.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; transition: border-color 120ms, box-shadow 120ms; }
+:is(.settings-body, .admin-body) select { padding-right: 2rem; }
+:is(.settings-body, .admin-body) :is(select, input, textarea):focus-visible { outline: none; border-color: rgb(var(--lumen-500)); box-shadow: 0 0 0 3px rgb(var(--lumen-500) / 0.25); }
+:is(.settings-body, .admin-body) :is(select, input, textarea):disabled { opacity: 0.55; cursor: not-allowed; }
+:is(.settings-body, .admin-body) textarea { line-height: 1.5; }
+:is(.settings-body, .admin-body) input[type="checkbox"] { appearance: none; -webkit-appearance: none; flex-shrink: 0; position: relative; width: 2.25rem; height: 1.25rem; border-radius: 999px; cursor: pointer;
+  background: rgb(var(--stone-300)); border: 1px solid rgb(var(--line) / var(--line-a)); transition: background-color 200ms; }
+.dark :is(.settings-body, .admin-body) input[type="checkbox"] { background: rgb(var(--stone-700)); }
+:is(.settings-body, .admin-body) input[type="checkbox"]::before { content: ''; position: absolute; top: 1px; left: 1px; width: 1rem; height: 1rem; border-radius: 999px; background: #fff;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2); transition: transform 200ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+:is(.settings-body, .admin-body) input[type="checkbox"]:checked, .dark :is(.settings-body, .admin-body) input[type="checkbox"]:checked { background: rgb(var(--lumen-500)); }
+:is(.settings-body, .admin-body) input[type="checkbox"]:checked::before { transform: translateX(1rem); }
+:is(.settings-body, .admin-body) input[type="checkbox"]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(var(--lumen-500) / 0.35); }
+:is(.settings-body, .admin-body) input[type="range"] { accent-color: rgb(var(--lumen-500)); }
+:is(.settings-body, .admin-body) h3 { font-weight: 600; letter-spacing: -0.01em; color: rgb(var(--ink)); }
+:is(.settings-body, .admin-body) .text-stone-500, :is(.settings-body, .admin-body) .text-stone-400 { color: rgb(var(--ink-3)); }
+:is(.settings-body, .admin-body) .text-stone-600 { color: rgb(var(--ink-2)); }
+:is(.settings-body, .admin-body) [class*="border-stone-200"], :is(.settings-body, .admin-body) [class*="border-stone-800"], :is(.settings-body, .admin-body) [class*="border-stone-300"], :is(.settings-body, .admin-body) [class*="border-stone-700"] { border-color: rgb(var(--line) / var(--line-a)); }
+:is(.settings-body, .admin-body) .bg-white, :is(.settings-body, .admin-body) .bg-stone-50 { background-color: rgb(var(--surface-1)); }
+.dark :is(.settings-body, .admin-body) .dark\:bg-stone-900, .dark :is(.settings-body, .admin-body) .dark\:bg-stone-950, .dark :is(.settings-body, .admin-body) .dark\:bg-stone-800 { background-color: rgb(var(--surface-1)); }
+.large-touch :is(.settings-body, .admin-body) input[type="checkbox"] { min-height: 0; min-width: 0; width: 2.75rem; height: 1.5rem; }
+.large-touch :is(.settings-body, .admin-body) input[type="checkbox"]::before { width: 1.25rem; height: 1.25rem; }
+.large-touch :is(.settings-body, .admin-body) input[type="checkbox"]:checked::before { transform: translateX(1.25rem); }
+
+/* Diya art on the state pages: the flame flickers, the halo breathes (held still for calm motion). */
+@keyframes diya-flicker { 0%, 100% { transform: scale(1, 1) rotate(0deg); } 30% { transform: scale(0.96, 1.05) rotate(-2deg); } 60% { transform: scale(1.03, 0.97) rotate(1.5deg); } }
+@keyframes diya-halo { 0%, 100% { opacity: 0.85; } 50% { opacity: 1; } }
+@keyframes diya-smoke { 0% { opacity: 0; transform: translateY(4px); } 40% { opacity: 0.6; } 100% { opacity: 0; transform: translateY(-8px); } }
+.diya-flame { transform-origin: 60px 52px; animation: diya-flicker 2.4s ease-in-out infinite; }
+.diya-halo { animation: diya-halo 3s ease-in-out infinite; }
+.diya-smoke { animation: diya-smoke 3.2s ease-out infinite; }
+html.low-data .diya-art *, .reduce-motion .diya-art * { animation: none !important; }
+
+/* / renders the landing page on the server; a signed-in browser (data-auth, set before paint) sees the splash. */
+html[data-auth] .landing-root { display: none; }
+html:not([data-auth]) .boot-splash { display: none; }
+
+/* Phase Z1: chat layout preferences (html data attributes set by lib/appearance.js). */
+/* Sidebar on the right (desktop; the phone drawer still slides in from the left). */
+@media (min-width: 768px) {
+  html[data-sidebar="right"] .app-shell { flex-direction: row-reverse; }
+  html[data-sidebar="right"] [data-sidebar] { border-right-width: 0; border-left-width: 1px; }
+}
+/* Compact spacing: tighter gaps between messages. */
+html[data-density="compact"] .msg-list > * + * { margin-top: 0.875rem !important; }
+html[data-density="compact"] .msg-list { padding-top: 1rem; padding-bottom: 1rem; }
+html[data-density="compact"] .md { line-height: 1.55; }
+html[data-density="compact"] .md > * + * { margin-top: 0.6em; }
+/* Document style: questions are plain headed paragraphs, not bubbles. */
+html[data-layout="document"] [data-user-msg] { align-items: flex-start; border-top: 1px solid rgb(var(--line) / var(--line-a)); padding-top: 1rem; }
+html[data-layout="document"] [data-user-msg] .msg-text { max-width: 100%; background: transparent; border: 0; box-shadow: none; padding: 0; font-weight: 600; }
+html[data-layout="document"] .msg-list > :first-child [data-user-msg], html[data-layout="document"] .msg-list > [data-user-msg]:first-child { border-top: 0; padding-top: 0; }
+
+/* Indic text: Lumen's Noto Sans or the device's own font (Nirmala UI on Windows, Noto on Android),
+   each at its own size, separate from the English text size. */
+@font-face { font-family: 'Lumen Indic System sm'; src: local('Nirmala UI'), local('Noto Sans Bengali'), local('Noto Sans Devanagari'), local('Vrinda'), local('Mangal'); size-adjust: 100%; unicode-range: U+0900-09FF, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: 'Lumen Indic System md'; src: local('Nirmala UI'), local('Noto Sans Bengali'), local('Noto Sans Devanagari'), local('Vrinda'), local('Mangal'); size-adjust: 110%; unicode-range: U+0900-09FF, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: 'Lumen Indic System lg'; src: local('Nirmala UI'), local('Noto Sans Bengali'), local('Noto Sans Devanagari'), local('Vrinda'), local('Mangal'); size-adjust: 125%; unicode-range: U+0900-09FF, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+@font-face { font-family: 'Lumen Indic System xl'; src: local('Nirmala UI'), local('Noto Sans Bengali'), local('Noto Sans Devanagari'), local('Vrinda'), local('Mangal'); size-adjust: 140%; unicode-range: U+0900-09FF, U+1CD0-1CF9, U+200C-200D, U+25CC, U+A8E0-A8FF; }
+html[data-indic-size="sm"] { --font-bengali: var(--font-bengali-sm); --font-devanagari: var(--font-devanagari-sm); }
+html[data-indic-size="lg"] { --font-bengali: var(--font-bengali-lg); --font-devanagari: var(--font-devanagari-lg); }
+html[data-indic-size="xl"] { --font-bengali: var(--font-bengali-xl); --font-devanagari: var(--font-devanagari-xl); }
+html[data-indic-font="system"][data-indic-size="sm"] { --font-bengali: 'Lumen Indic System sm'; --font-devanagari: 'Lumen Indic System sm'; }
+html[data-indic-font="system"][data-indic-size="md"], html[data-indic-font="system"]:not([data-indic-size]) { --font-bengali: 'Lumen Indic System md'; --font-devanagari: 'Lumen Indic System md'; }
+html[data-indic-font="system"][data-indic-size="lg"] { --font-bengali: 'Lumen Indic System lg'; --font-devanagari: 'Lumen Indic System lg'; }
+html[data-indic-font="system"][data-indic-size="xl"] { --font-bengali: 'Lumen Indic System xl'; --font-devanagari: 'Lumen Indic System xl'; }

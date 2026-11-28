@@ -1,0 +1,41 @@
+/* Diya tokens, light and dark (same values as the app's globals.css). */
+:root { --bg: #FAF8F5; --s1: #F3EFE9; --s2: #FFFFFF; --ink: #1C1917; --ink2: #57534E; --ink3: #78716C; --line: rgb(28 25 23 / 0.1);
+  --accent: #F59E0B; --accent-ink: #B45309; --danger: #DC2626; --success: #15803D; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141210; --s1: #1C1916; --s2: #23201C; --ink: #F5F2ED; --ink2: #C9C2B8; --ink3: #9C948A; --line: rgb(245 242 237 / 0.1);
+    --accent: #F59E0B; --accent-ink: #FBBF24; --danger: #F87171; --success: #4ADE80; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 "Segoe UI", system-ui, -apple-system, "Noto Sans Bengali", "Noto Sans Devanagari", sans-serif; }
+a { color: var(--accent-ink); }
+button, input, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: -0.01em; }
+.brand img { width: 22px; height: 22px; border-radius: 6px; }
+.muted { color: var(--ink3); font-size: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line);
+  background: var(--s2); cursor: pointer; font-weight: 500; transition: border-color 120ms, background-color 120ms; }
+.btn:hover { border-color: rgb(120 113 108 / 0.4); }
+.btn.primary { background: var(--accent); border-color: transparent; color: #1C1917; font-weight: 600; }
+.btn.primary:hover { background: #FBBF24; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn:focus-visible, .chip:focus-visible, input:focus-visible, textarea:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(245 158 11 / 0.35); }
+input, textarea { width: 100%; border: 1px solid var(--line); background: var(--s1); border-radius: 10px; padding: 8px 10px; }
+textarea { resize: none; }
+label { display: block; font-weight: 500; margin-bottom: 4px; }
+.chip { height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--s2); color: var(--ink2); font-size: 12px; cursor: pointer; }
+.chip:hover { color: var(--ink); border-color: rgb(120 113 108 / 0.4); }
+.alert { border: 1px solid rgb(220 38 38 / 0.25); background: rgb(220 38 38 / 0.08); color: var(--danger); border-radius: 10px; padding: 8px 10px; font-size: 13px; }
+.ok { color: var(--success); }
+.reply { font-size: 14px; line-height: 1.65; }
+.reply p, .reply ul, .reply ol, .reply pre { margin: 0 0 8px; }
+.reply ul, .reply ol { padding-left: 20px; }
+.reply code { font-family: ui-monospace, Consolas, monospace; font-size: 0.88em; background: var(--s1); border: 1px solid var(--line); border-radius: 4px; padding: 0 3px; }
+.reply pre { background: var(--s1); border: 1px solid var(--line); border-radius: 8px; padding: 8px; overflow-x: auto; }
+.reply pre code { border: 0; padding: 0; background: none; }
+.reply h4 { margin: 8px 0 4px; font-size: 14px; }
+.thinking { display: flex; align-items: center; gap: 8px; color: var(--ink3); }
+.orb { width: 16px; height: 16px; border-radius: 999px; background: radial-gradient(circle at 35% 30%, #FDE68A, #F59E0B 55%, #B45309); animation: breathe 1.4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(0.85); opacity: 0.7; } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
