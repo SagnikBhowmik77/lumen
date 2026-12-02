@@ -3,11 +3,12 @@
 # Environment → "Add from .env", from server/.env. See docs/DEPLOY.md.
 services:
   - type: web
-    name: lumen-api
+    name: lumen-api-us
     runtime: node
     plan: free
-    # Singapore is the closest Render region to the MongoDB Atlas cluster in Mumbai.
-    region: singapore
+    # Oregon (US): Gemini answers "User location is not supported" from Render's Singapore region,
+    # and Telegram calls failed there too. The extra trip to the Mumbai database is ~0.2 s.
+    region: oregon
     rootDir: server
     buildCommand: npm ci --omit=dev
     startCommand: npm start
