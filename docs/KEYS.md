@@ -74,6 +74,13 @@ You already use both for Hopin and Spendwise, so just confirm the same accounts 
 
 Everything in Part C uses those addresses. Wherever you see `<API_URL>`, use the real Render address with no slash at the end.
 
+**Live addresses (since 2026-12-02):**
+- `API_URL` = `https://lumen-api-us.onrender.com` (Render, **Oregon**)
+- `APP_URL` = `https://lumen-mocha-two.vercel.app` (Vercel)
+
+The API must not run in Render's Singapore region: Gemini answers "User location is not supported"
+from there, and calls to Telegram failed too.
+
 ---
 
 ## Part C: after deploy (these need the live addresses)
