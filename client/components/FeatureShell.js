@@ -8,7 +8,7 @@
 // Copy lives in lib/explore.js.
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, Lightbulb, MessageSquare } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useRef, useState } from 'react';
 import { area as areaOf, AREAS } from '@/lib/explore';
 import { cn, Logo } from '@/components/ui';
 
@@ -100,10 +100,13 @@ function TryItem({ text }) {
   );
 }
 
-function AboutPanel({ about }) {
+// Tool tabs (two panels) show the About panel under their controls: ToolLayout reads it from here.
+export const AboutContext = createContext(null);
+
+export function AboutPanel({ about, inColumn = false }) {
   if (!about) return null;
   return (
-    <aside aria-label="About this tool" className="space-y-4 xl:sticky xl:top-6 xl:self-start">
+    <aside aria-label="About this tool" className={cn('space-y-4', !inColumn && 'xl:sticky xl:top-6 xl:self-start')}>
       <section className="rounded-xl border border-line bg-surface-2 p-4">
         <h2 className="text-2xs font-semibold uppercase tracking-wider text-ink-3">What it does</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-2">{about.what}</p>
@@ -136,12 +139,15 @@ function AboutPanel({ about }) {
  * @param stats     optional [[value, label]] shown under the header line
  * @param title     optional heading text (e.g. translated); defaults to the area's name
  * @param blurb     optional line under the heading; defaults to the area's blurb
- * @param tool      the tab lays out its own controls, results and tips (no About panel beside it)
+ * @param tool      true: the tab lays out its own controls, results and tips (Studio). An array of tab
+ *                  keys (or 'all'): those tabs use ToolLayout, which puts the About panel under the
+ *                  controls; the other tabs keep the About panel beside them.
  */
 export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, off = null, actions = null, badges = null, stats = null, title = null, blurb = null, tool = false, children }) {
   const a = areaOf(key);
   const hasTabs = Array.isArray(tabs);
   const about = hasTabs ? a.tabs?.[tab] : a.about;
+  const split = tool === 'all' || (Array.isArray(tool) && tool.includes(hasTabs ? tab : 'main'));
   const Icon = a.Icon;
   return (
     <div className="flex min-h-dvh bg-bg">
@@ -180,9 +186,13 @@ export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, o
           ) : (
             <>
               {hasTabs && <TabBar area={a} tabs={tabs} tab={tab} onTab={onTab} label={tabsLabel ?? a.name} badges={badges} />}
-              {tool ? (
+              {tool === true ? (
                 // Tool pages (Studio): the tool lays out its own controls, stage, results and tips.
                 <div role={hasTabs ? 'tabpanel' : undefined} className="mt-6 min-w-0">{children}</div>
+              ) : split ? (
+                <AboutContext.Provider value={about ?? null}>
+                  <div role={hasTabs ? 'tabpanel' : undefined} className="mt-6 min-w-0">{children}</div>
+                </AboutContext.Provider>
               ) : (
                 <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-8">
                   <div role={hasTabs ? 'tabpanel' : undefined} className="min-w-0">{children}</div>

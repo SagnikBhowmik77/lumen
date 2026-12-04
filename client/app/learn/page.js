@@ -9,6 +9,8 @@ import { useAuth } from '@/lib/auth';
 import { Splash } from '@/components/ui';
 import { CheckTab, DecksTab, FocusTab, NotesTab, QuizzesTab, ReviewTab, VocabTab } from '@/components/Learn';
 
+// Tabs laid out as a tool: controls on the left, results on the right (Review keeps the About panel beside it).
+const LEARN_TOOLS = ['decks', 'quizzes', 'notes', 'vocab', 'check', 'focus'];
 const TABS = [['review', '🔁 Review'], ['decks', '🃏 Flashcards'], ['quizzes', '❓ Quizzes'], ['notes', '📝 Notes'], ['vocab', '📒 Vocabulary'], ['check', '📸 Check my working'], ['focus', '🎯 Focus']];
 
 function LearnPage() {
@@ -24,7 +26,7 @@ function LearnPage() {
   const go = (t) => router.replace(`/learn?tab=${t}`);
   const due = summary ? summary.due.cards + summary.due.words : 0;
   return (
-    <FeatureShell area="learn" tabs={TABS} tab={tab} onTab={go} tabsLabel="Learn" badges={{ review: due }}
+    <FeatureShell area="learn" tabs={TABS} tab={tab} onTab={go} tabsLabel="Learn" badges={{ review: due }} tool={LEARN_TOOLS}
       stats={summary ? [[due, 'cards due'], [`${summary.focus.today.minutes} min`, 'focused today'], [`🔥 ${summary.focus.streak}`, 'day streak']] : null}>
       {tab === 'review' && <ReviewTab onReviewed={loadSummary} />}
       {tab === 'decks' && <DecksTab openId={params.get('open')} />}

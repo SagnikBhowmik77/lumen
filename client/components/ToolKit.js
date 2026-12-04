@@ -3,19 +3,30 @@
 // and results on the right, examples that are clearly marked as examples, a usage meter, and example
 // prompts that fill the input. Design tokens only (surface / line / ink / lumen), Lucide icons.
 import { CircleCheck, CircleX, Lightbulb, Loader2 } from 'lucide-react';
+import { useContext } from 'react';
 import { cn } from '@/components/ui';
+import { AboutContext, AboutPanel } from '@/components/FeatureShell';
 
 export const field = 'w-full rounded-xl border border-line bg-surface-1 px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-3 transition duration-fast ease-out hover:border-line-strong focus:border-lumen-500/60 focus:shadow-ring focus:outline-none disabled:opacity-60';
 export const fieldLabel = 'mb-1.5 block text-xs font-medium text-ink-2';
 export const muted = 'text-xs leading-relaxed text-ink-3';
+// A result card (one saved item) that lifts a little on hover, and the grid they sit in.
+export const tile = 'rounded-2xl border border-line bg-surface-2 p-4 shadow-xs transition duration-base ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-sm motion-reduce:hover:translate-y-0';
+export const tileGrid = 'grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]';
 
 // Desktop: controls (about 24rem, sticky) | stage and results (the rest, at least the screen height).
 // Phones and tablets: controls on top, results below.
+// Inside FeatureShell's tool tabs the area's About panel (what it does, things to try) goes under the
+// controls; the column then scrolls with the page, since a tall sticky column would hide its end.
 export function ToolLayout({ controls, children }) {
+  const about = useContext(AboutContext);
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:gap-8 2xl:grid-cols-[26rem_minmax(0,1fr)]">
-      <div className="space-y-4 lg:sticky lg:top-6">{controls}</div>
-      <div className="flex min-w-0 flex-col gap-8">{children}</div>
+      <div className={cn('min-w-0 space-y-4', !about && 'lg:sticky lg:top-6')}>
+        {controls}
+        {about && <AboutPanel about={about} inColumn />}
+      </div>
+      <div className="flex min-w-0 flex-col gap-6">{children}</div>
     </div>
   );
 }

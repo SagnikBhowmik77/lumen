@@ -73,7 +73,7 @@ test('smart folders and tag colours', async ({ page }) => {
   await page.getByLabel('Chats about').fill('javascript closures');
   await page.getByRole('button', { name: 'Create folder' }).click();
   await expect(page.getByRole('list', { name: 'Chats in Coding' })).toContainText('javascript closures');
-  await page.getByRole('tab', { name: '🏷 Tags & settings' }).click();
+  await page.getByRole('tab', { name: 'Tags & settings' }).click();
   await page.getByRole('radiogroup', { name: 'Colour for coding' }).getByRole('radio', { name: 'sky' }).click();
   await expect(page.getByRole('radiogroup', { name: 'Colour for coding' }).getByRole('radio', { name: 'sky' })).toHaveAttribute('aria-checked', 'true');
   await page.goto('/');

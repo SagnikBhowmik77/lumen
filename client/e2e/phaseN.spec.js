@@ -53,7 +53,7 @@ test('badges come from real use; the idea board takes ideas, votes and an admin 
   await expect(page.getByRole('listitem', { name: /^First words: earned/ })).toBeVisible();
   await expect(page.getByRole('listitem', { name: 'Chatterbox: not yet earned' })).toBeVisible();
 
-  await page.getByRole('tab', { name: '🗳 Feature ideas' }).click();
+  await page.getByRole('tab', { name: 'Feature ideas' }).click();
   const idea = `Offline mode ${Date.now()}`;
   await page.getByLabel('Idea title').fill(idea);
   await page.getByLabel('Idea details').fill('For train journeys with no network.');

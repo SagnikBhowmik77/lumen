@@ -1,6 +1,7 @@
 'use client';
 import { dateLocale } from '@/lib/format';
-import { X as XClose } from 'lucide-react';
+import { BookA, Layers, ListChecks, NotebookPen, ScanSearch, Sparkles, Timer, X as XClose } from 'lucide-react';
+import { ExampleCard, Examples, Panel, PromptChips, SectionHead, StageEmpty, ToolLayout, field, fieldLabel, muted, tile, tileGrid } from './ToolKit';
 // Phase H: the Learn page's tabs. Review (flashcards and words due today), Flashcards, Quizzes,
 // Notes & to-dos, Vocabulary, "Where did I go wrong?" (a photo of your working), and Focus
 // (a Pomodoro timer with daily totals). Decks, quizzes and notes are made from a chat or a file.
@@ -14,6 +15,32 @@ const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
 const empty = 'empty-state';
 const BOX = ['new', 'day 1', 'day 3', 'day 7', 'learned'];
+
+// Examples (always shown under an "Examples" label, never saved or mixed with the person's own).
+const SAMPLE_CARDS = [
+  ['What is evaporation?', 'Water turning into vapour when the sun heats it.'],
+  ['What makes clouds?', 'Water vapour cooling into tiny drops: condensation.'],
+  ['Name two kinds of precipitation.', 'Rain and hail (also snow and sleet).'],
+];
+const SAMPLE_QUESTION = {
+  q: 'Which step turns water vapour back into droplets?',
+  options: ['Evaporation', 'Condensation', 'Transpiration', 'Run-off'], answer: 1,
+  explain: 'Condensation: cooling vapour forms the tiny drops that make clouds.',
+};
+const SAMPLE_NOTE = {
+  points: ['The sun heats water in seas and rivers; it evaporates.', 'Vapour rises, cools and condenses into clouds.', 'Drops grow heavy and fall as rain, snow or hail.', 'Water runs off into rivers or soaks into the ground.'],
+  todos: ['Draw the water cycle diagram', 'Learn the four key words', 'Try the quiz on Friday'],
+};
+const WORD_IDEAS = ['ephemeral', 'serendipity', 'meticulous', 'resilient', 'ubiquitous'];
+const SAMPLE_WORDS = [
+  { word: 'ephemeral', pos: 'adjective', meaning: 'Lasting a very short time.', translation: 'ক্ষণস্থায়ী', example: 'The beauty of the monsoon rainbow was ephemeral.' },
+  { word: 'meticulous', pos: 'adjective', meaning: 'Very careful about every small detail.', translation: 'অতি যত্নশীল', example: 'She kept meticulous notes for every class.' },
+];
+const SAMPLE_CHECK = {
+  problem: 'Solve 2x + 3 = 11',
+  steps: [{ text: '2x + 3 = 11', ok: true }, { text: '2x = 11 + 3', ok: false, note: 'Moving +3 across makes it −3: 2x = 11 − 3.' }, { text: 'x = 7', ok: false }],
+  firstMistake: 1, correctAnswer: 'x = 4', summary: 'One sign slip; the method was right.', tip: 'When a number crosses the = sign, flip its sign.',
+};
 
 function useList(path, key) {
   const [items, setItems] = useState(null);
@@ -47,29 +74,44 @@ export function MakeFrom({ kind, onMade }) {
     } catch (err) { setState(err.message); }
   }
   const what = { notes: 'notes & to-dos', decks: 'flashcards', quizzes: 'a quiz' }[kind];
+  const MakeIcon = { notes: NotebookPen, decks: Layers, quizzes: ListChecks }[kind];
+  const nothing = chats.length === 0 && docs.length === 0;
   return (
-    <form onSubmit={make} aria-label={`Make ${what}`} className={`${card} mb-4 space-y-2`}>
-      <p className="text-sm font-medium">✨ Make {what} from…</p>
-      <div className="flex flex-wrap gap-2">
-        <select aria-label="Make from" required value={from} onChange={(e) => setFrom(e.target.value)} className={`${input} min-w-0 flex-1`}>
-          <option value="">Choose a chat or a file</option>
-          {chats.length > 0 && <optgroup label="Chats">{chats.map((c) => <option key={c.id} value={`chat:${c.id}`}>💬 {c.title}</option>)}</optgroup>}
-          {docs.length > 0 && <optgroup label="Files">{docs.map((d) => <option key={d.id} value={`doc:${d.id}`}>📄 {d.name}</option>)}</optgroup>}
-        </select>
+    <Panel as="form" onSubmit={make} aria-label={`Make ${what}`} title={`Make ${what}`} Icon={MakeIcon}>
+      <div className="space-y-4">
+        <div>
+          <label className={fieldLabel} htmlFor={`make-from-${kind}`}>From</label>
+          <select id={`make-from-${kind}`} aria-label="Make from" required value={from} onChange={(e) => setFrom(e.target.value)} className={field}>
+            <option value="">Choose a chat or a file</option>
+            {chats.length > 0 && <optgroup label="Chats">{chats.map((c) => <option key={c.id} value={`chat:${c.id}`}>💬 {c.title}</option>)}</optgroup>}
+            {docs.length > 0 && <optgroup label="Files">{docs.map((d) => <option key={d.id} value={`doc:${d.id}`}>📄 {d.name}</option>)}</optgroup>}
+          </select>
+          {nothing && <p className={`${muted} mt-1.5`}>No chats or files yet. Chat about a topic first, or add a PDF in Second brain.</p>}
+        </div>
         {kind !== 'notes' && (
-          <select aria-label="How many" value={count} onChange={(e) => setCount(e.target.value)} className={`${input} w-auto`}>
-            {(kind === 'quizzes' ? [3, 5, 10, 15] : [6, 12, 20, 30]).map((n) => <option key={n} value={n}>{n} {kind === 'quizzes' ? 'questions' : 'cards'}</option>)}
-          </select>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className={fieldLabel} htmlFor={`make-count-${kind}`}>Size</label>
+              <select id={`make-count-${kind}`} aria-label="How many" value={count} onChange={(e) => setCount(e.target.value)} className={field}>
+                {(kind === 'quizzes' ? [3, 5, 10, 15] : [6, 12, 20, 30]).map((n) => <option key={n} value={n}>{n} {kind === 'quizzes' ? 'questions' : 'cards'}</option>)}
+              </select>
+            </div>
+            {kind === 'quizzes' && (
+              <div>
+                <label className={fieldLabel} htmlFor="make-difficulty">Level</label>
+                <select id="make-difficulty" aria-label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className={field}>
+                  <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
+                </select>
+              </div>
+            )}
+          </div>
         )}
-        {kind === 'quizzes' && (
-          <select aria-label="Difficulty" value={difficulty} onChange={(e) => setDifficulty(e.target.value)} className={`${input} w-auto`}>
-            <option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option>
-          </select>
-        )}
-        <Button type="submit" disabled={state === 'making' || !from}>{state === 'making' ? 'Making…' : 'Make'}</Button>
+        <Button type="submit" size="lg" className="w-full" disabled={state === 'making' || !from}>
+          <Sparkles aria-hidden className="h-4 w-4" />{state === 'making' ? 'Making…' : 'Make'}
+        </Button>
+        {state && state !== 'making' && <p role="alert" className="text-sm text-danger">{state}</p>}
       </div>
-      {state && state !== 'making' && <p role="alert" className="text-sm text-red-600">{state}</p>}
-    </form>
+    </Panel>
   );
 }
 
@@ -144,31 +186,44 @@ export function DecksTab({ openId }) {
     try { await api(`/api/learn/decks/${d.id}`, { method: 'DELETE' }); setItems((l) => l.filter((x) => x.id !== d.id)); if (open?.id === d.id) setOpen(null); } catch (err) { setError(err.message); }
   }
   return (
-    <div>
-      <MakeFrom kind="decks" onMade={(deck) => { setItems((l) => [deck, ...(l ?? [])]); setOpen(deck); }} />
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
+    <ToolLayout controls={<MakeFrom kind="decks" onMade={(deck) => { setItems((l) => [deck, ...(l ?? [])]); setOpen(deck); }} />}>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {open && (
-        <section aria-label={`Deck ${open.title}`} className={`${card} mb-4`}>
-          <div className="mb-2 flex items-center gap-2"><h2 className="font-semibold">🃏 {open.title}</h2>
-            <span className="text-xs text-stone-500">{open.total} cards · {open.due} due · {open.learned} learned</span>
-            <button type="button" aria-label="Close deck" onClick={() => setOpen(null)} className="ml-auto rounded px-2 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"><XClose aria-hidden className="h-4 w-4" /></button></div>
-          <ol className="space-y-1.5 text-sm">{open.cards.map((c) => (
-            <li key={c.id} className="rounded-lg bg-stone-50 p-2 dark:bg-stone-950"><b>{c.front}</b><span className="ml-2 text-[10px] uppercase text-stone-400">{BOX[c.box]}</span><div className="text-stone-600 dark:text-stone-400">{c.back}</div></li>
+        <section aria-label={`Deck ${open.title}`} className="rounded-2xl border border-line bg-surface-2 p-5 shadow-xs">
+          <div className="mb-3 flex items-center gap-2"><h2 className="font-semibold text-ink">🃏 {open.title}</h2>
+            <span className="text-xs text-ink-3">{open.total} cards · {open.due} due · {open.learned} learned</span>
+            <button type="button" aria-label="Close deck" onClick={() => setOpen(null)} className="ml-auto rounded-md p-1 text-ink-3 hover:bg-surface-3 hover:text-ink"><XClose aria-hidden className="h-4 w-4" /></button></div>
+          <ol className="grid gap-2 text-sm [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">{open.cards.map((c) => (
+            <li key={c.id} className="rounded-xl border border-line bg-surface-1 p-3"><b className="text-ink">{c.front}</b><span className="ml-2 text-[10px] uppercase text-ink-3">{BOX[c.box]}</span><div className="mt-1 text-ink-2">{c.back}</div></li>
           ))}</ol>
         </section>
       )}
-      {!items ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? <p className={empty}>No flashcards yet.</p> : (
-        <ul className="grid gap-2 sm:grid-cols-2">{items.map((d) => (
-          <li key={d.id} className={`${card} flex items-start gap-2`}>
-            <button type="button" onClick={() => show(d)} className="min-w-0 flex-1 text-left">
-              <span className="block truncate font-medium">🃏 {d.title}</span>
-              <span className="text-xs text-stone-500">{d.total} cards · {d.due} due · {d.learned} learned{d.source.name && ` · from ${d.source.name}`}</span>
-            </button>
-            <button type="button" aria-label={`Delete deck ${d.title}`} onClick={() => remove(d)} className="text-xs text-red-600">Delete</button>
-          </li>
-        ))}</ul>
+      {!items ? <p className={muted}>Loading…</p> : items.length === 0 ? (
+        <StageEmpty Icon={Layers} title="Your flashcards will appear here" body="Pick a chat or a file on the left. Lumen writes the cards, then brings each one back after 1, 3 and 7 days." />
+      ) : (
+        <section aria-label="Your decks">
+          <SectionHead title="Your decks" count={items.length} />
+          <ul className={tileGrid}>{items.map((d) => (
+            <li key={d.id} className={`${tile} flex items-start gap-2`}>
+              <button type="button" onClick={() => show(d)} className="min-w-0 flex-1 text-left">
+                <span className="block truncate font-medium text-ink">🃏 {d.title}</span>
+                <span className="text-xs text-ink-3">{d.total} cards · {d.due} due · {d.learned} learned{d.source.name && ` · from ${d.source.name}`}</span>
+              </button>
+              <button type="button" aria-label={`Delete deck ${d.title}`} onClick={() => remove(d)} className="text-xs text-danger hover:underline">Delete</button>
+            </li>
+          ))}</ul>
+        </section>
       )}
-    </div>
+      {items !== null && (
+        <Examples title="A sample deck" note="Made from a chat about the water cycle.">
+          <div className={tileGrid}>
+            {SAMPLE_CARDS.map(([front, back]) => (
+              <ExampleCard key={front}><b className="text-ink">{front}</b><p className="mt-1 text-ink-2">{back}</p></ExampleCard>
+            ))}
+          </div>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -188,7 +243,7 @@ function TakeQuiz({ quiz, onClose, onScored }) {
     } catch (err) { setError(err.message); }
   }
   return (
-    <section aria-label={`Quiz ${quiz.title}`} className={`${card} mb-4`}>
+    <section aria-label={`Quiz ${quiz.title}`} className="rounded-2xl border border-line bg-surface-2 p-5 shadow-xs">
       <div className="mb-3 flex items-center gap-2"><h2 className="font-semibold">❓ {quiz.title}</h2><span className="text-xs text-stone-500">{quiz.difficulty}</span>
         <button type="button" aria-label="Close quiz" onClick={onClose} className="ml-auto rounded px-2 text-stone-500 hover:bg-stone-100 dark:hover:bg-stone-800"><XClose aria-hidden className="h-4 w-4" /></button></div>
       {result && <p role="status" className="mb-3 rounded-lg bg-lumen-50 p-2 font-medium dark:bg-lumen-700/20">Score: {result.score}/{result.total}</p>}
@@ -221,22 +276,37 @@ export function QuizzesTab({ openId }) {
   const [open, setOpen] = useState(null);
   useEffect(() => { if (openId) api(`/api/learn/quizzes/${openId}`).then((r) => setOpen(r.quiz)).catch(() => {}); }, [openId]);
   return (
-    <div>
-      <MakeFrom kind="quizzes" onMade={(quiz) => { setItems((l) => [quiz, ...(l ?? [])]); setOpen(quiz); }} />
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
+    <ToolLayout controls={<MakeFrom kind="quizzes" onMade={(quiz) => { setItems((l) => [quiz, ...(l ?? [])]); setOpen(quiz); }} />}>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       {open && <TakeQuiz key={open.id} quiz={open} onClose={() => setOpen(null)}
         onScored={(score) => setItems((l) => l?.map((q) => (q.id === open.id ? { ...q, best: Math.max(q.best, score) } : q)))} />}
-      {!items ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? <p className={empty}>No quizzes yet.</p> : (
-        <ul className="grid gap-2 sm:grid-cols-2">{items.map((q) => (
-          <li key={q.id} className={card}>
-            <button type="button" onClick={() => api(`/api/learn/quizzes/${q.id}`).then((r) => setOpen(r.quiz)).catch((err) => setError(err.message))} className="w-full text-left">
-              <span className="block truncate font-medium">❓ {q.title}</span>
-              <span className="text-xs text-stone-500">{q.questions.length} questions · {q.difficulty}{q.best >= 0 ? ` · best ${q.best}/${q.questions.length}` : ' · not tried yet'}</span>
-            </button>
-          </li>
-        ))}</ul>
+      {!items ? <p className={muted}>Loading…</p> : items.length === 0 ? (
+        !open && <StageEmpty Icon={ListChecks} title="Your quizzes will appear here" body="Pick a chat or a file on the left. Every question has four choices, and wrong answers come with a short explanation." />
+      ) : (
+        <section aria-label="Your quizzes">
+          <SectionHead title="Your quizzes" count={items.length} />
+          <ul className={tileGrid}>{items.map((q) => (
+            <li key={q.id} className={tile}>
+              <button type="button" onClick={() => api(`/api/learn/quizzes/${q.id}`).then((r) => setOpen(r.quiz)).catch((err) => setError(err.message))} className="w-full text-left">
+                <span className="block truncate font-medium text-ink">❓ {q.title}</span>
+                <span className="text-xs text-ink-3">{q.questions.length} questions · {q.difficulty}{q.best >= 0 ? ` · best ${q.best}/${q.questions.length}` : ' · not tried yet'}</span>
+              </button>
+            </li>
+          ))}</ul>
+        </section>
       )}
-    </div>
+      {items !== null && !open && (
+        <Examples title="A sample question" note="From a 5-question quiz on the water cycle.">
+          <ExampleCard>
+            <p className="font-medium text-ink">{SAMPLE_QUESTION.q}</p>
+            <ul className="mt-2 grid gap-1.5 sm:grid-cols-2">{SAMPLE_QUESTION.options.map((o, i) => (
+              <li key={o} className={`rounded-lg border px-3 py-1.5 ${i === SAMPLE_QUESTION.answer ? 'border-success/40 bg-success/10 text-ink' : 'border-line text-ink-2'}`}>{o}{i === SAMPLE_QUESTION.answer && ' ✓'}</li>
+            ))}</ul>
+            <p className="mt-2 text-xs text-ink-3">{SAMPLE_QUESTION.explain}</p>
+          </ExampleCard>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -255,12 +325,15 @@ export function NotesTab({ openId }) {
     try { await api(`/api/learn/notes/${n.id}`, { method: 'DELETE' }); setItems((l) => l.filter((x) => x.id !== n.id)); } catch (err) { setError(err.message); }
   }
   return (
-    <div>
-      <MakeFrom kind="notes" onMade={(note) => { setItems((l) => [note, ...(l ?? [])]); setOpen(note.id); }} />
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
-      {!items ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? <p className={empty}>No notes yet.</p> : (
-        <ul className="space-y-2">{items.map((n) => (
-          <li key={n.id} className={card} aria-label={`Notes ${n.title}`}>
+    <ToolLayout controls={<MakeFrom kind="notes" onMade={(note) => { setItems((l) => [note, ...(l ?? [])]); setOpen(note.id); }} />}>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {!items ? <p className={muted}>Loading…</p> : items.length === 0 ? (
+        <StageEmpty Icon={NotebookPen} title="Your notes will appear here" body="Pick a long chat or a file on the left. You get clean study notes and a to-do list you can tick off." />
+      ) : (
+        <section aria-label="Your notes">
+        <SectionHead title="Your notes" count={items.length} />
+        <ul className="space-y-3">{items.map((n) => (
+          <li key={n.id} className="rounded-2xl border border-line bg-surface-2 p-4 shadow-xs" aria-label={`Notes ${n.title}`}>
             <div className="flex items-center gap-2">
               <button type="button" aria-expanded={open === n.id} onClick={() => setOpen((o) => (o === n.id ? null : n.id))} className="min-w-0 flex-1 text-left">
                 <span className="font-medium">📝 {n.title}</span>
@@ -285,8 +358,23 @@ export function NotesTab({ openId }) {
             )}
           </li>
         ))}</ul>
+        </section>
       )}
-    </div>
+      {items !== null && (
+        <Examples title="Sample notes" note="From a chat about the water cycle.">
+          <ExampleCard className="grid gap-4 md:grid-cols-[1fr_15rem]">
+            <div>
+              <p className="font-medium text-ink">Water cycle</p>
+              <ul className="mt-1.5 list-disc space-y-1 pl-5 text-ink-2">{SAMPLE_NOTE.points.map((p) => <li key={p}>{p}</li>)}</ul>
+            </div>
+            <div>
+              <p className="text-2xs font-semibold uppercase tracking-wider text-ink-3">To-dos</p>
+              <ul className="mt-1.5 space-y-1 text-ink-2">{SAMPLE_NOTE.todos.map((t) => <li key={t}>☐ {t}</li>)}</ul>
+            </div>
+          </ExampleCard>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -311,49 +399,77 @@ export function VocabTab({ initialWord = '', initialContext = '' }) {
   async function remove(w) {
     try { await api(`/api/learn/vocab/${w.id}`, { method: 'DELETE' }); setItems((l) => l.filter((x) => x.id !== w.id)); } catch (err) { setError(err.message); }
   }
-  return (
-    <div>
-      <form onSubmit={add} className={`${card} mb-4 space-y-2`}>
-        <p className="text-sm font-medium">📒 Add a word or phrase</p>
-        <div className="flex flex-wrap gap-2">
-          <input aria-label="Word" required maxLength={80} value={word} onChange={(e) => setWord(e.target.value)} placeholder="e.g. ephemeral" className={`${input} w-48`} />
-          <input aria-label="Where you saw it (optional)" maxLength={300} value={context} onChange={(e) => setContext(e.target.value)} placeholder="Where you saw it (optional)" className={`${input} min-w-0 flex-1`} />
-          <Button type="submit" disabled={state === 'adding'}>{state === 'adding' ? 'Looking it up…' : 'Add'}</Button>
+  const controls = (
+    <Panel as="form" onSubmit={add} title="Add a word or phrase" Icon={BookA}>
+      <div className="space-y-4">
+        <div>
+          <label className={fieldLabel} htmlFor="vocab-word">Word</label>
+          <input id="vocab-word" aria-label="Word" required maxLength={80} value={word} onChange={(e) => setWord(e.target.value)} placeholder="e.g. ephemeral" className={field} />
         </div>
-        <p className="text-xs text-stone-500">Lumen adds the meaning, an example and a translation; words come back for review after 1, 3 and 7 days.</p>
-      </form>
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
-      {!items ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? <p className={empty}>No words yet.</p> : (
-        <ul aria-label="My words" className="grid gap-2 sm:grid-cols-2">{items.map((w) => (
-          <li key={w.id} className={card}>
-            <div className="flex items-baseline gap-2"><span className="font-semibold">{w.word}</span><span className="text-xs text-stone-500">{w.partOfSpeech} · {BOX[w.box]}</span>
-              <button type="button" aria-label={`Remove ${w.word}`} onClick={() => remove(w)} className="ml-auto text-xs text-red-600">Remove</button></div>
-            <p className="text-sm">{w.meaning}</p>
-            {w.translation && <p className="text-sm text-lumen-800 dark:text-lumen-300">{w.translation}</p>}
-            {w.example && <p className="text-xs italic text-stone-500">“{w.example}”</p>}
-          </li>
-        ))}</ul>
+        <div>
+          <label className={fieldLabel} htmlFor="vocab-context">Where you saw it (optional)</label>
+          <textarea id="vocab-context" aria-label="Where you saw it (optional)" rows={2} maxLength={300} value={context} onChange={(e) => setContext(e.target.value)} placeholder="A sentence from a book, a headline…" className={`${field} resize-none`} />
+        </div>
+        <PromptChips label="Try a word" prompts={WORD_IDEAS} onPick={setWord} disabled={state === 'adding'} />
+        <Button type="submit" size="lg" className="w-full" disabled={state === 'adding'}>{state === 'adding' ? 'Looking it up…' : 'Add'}</Button>
+        <p className={muted}>Lumen adds the meaning, an example and a translation; words come back for review after 1, 3 and 7 days.</p>
+      </div>
+    </Panel>
+  );
+  return (
+    <ToolLayout controls={controls}>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {!items ? <p className={muted}>Loading…</p> : items.length === 0 ? (
+        <StageEmpty Icon={BookA} title="Your words will appear here" body="Add a word you met today. Each one gets a plain meaning, an example and a translation into your language." />
+      ) : (
+        <section aria-label="Your words list">
+          <SectionHead title="Your words" count={items.length} />
+          <ul aria-label="My words" className={tileGrid}>{items.map((w) => (
+            <li key={w.id} className={tile}>
+              <div className="flex items-baseline gap-2"><span className="font-semibold text-ink">{w.word}</span><span className="text-xs text-ink-3">{w.partOfSpeech} · {BOX[w.box]}</span>
+                <button type="button" aria-label={`Remove ${w.word}`} onClick={() => remove(w)} className="ml-auto text-xs text-danger hover:underline">Remove</button></div>
+              <p className="mt-1 text-sm text-ink-2">{w.meaning}</p>
+              {w.translation && <p className="text-sm text-lumen-700 dark:text-lumen-300">{w.translation}</p>}
+              {w.example && <p className="mt-1 text-xs italic text-ink-3">“{w.example}”</p>}
+            </li>
+          ))}</ul>
+        </section>
       )}
-    </div>
+      {items !== null && (
+        <Examples title="What a saved word looks like">
+          <div className={tileGrid}>
+            {SAMPLE_WORDS.map((w) => (
+              <ExampleCard key={w.word}>
+                <div className="flex items-baseline gap-2"><span className="font-semibold text-ink">{w.word}</span><span className="text-xs text-ink-3">{w.pos}</span></div>
+                <p className="mt-1 text-ink-2">{w.meaning}</p>
+                <p className="text-lumen-700 dark:text-lumen-300">{w.translation}</p>
+                <p className="mt-1 text-xs italic text-ink-3">“{w.example}”</p>
+              </ExampleCard>
+            ))}
+          </div>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
 // ---------------------------------------------------------------------------------------------
 // "Where did I go wrong?"
 
-function CheckResult({ check }) {
+// plain: inside an example card (no frame of its own, and not labelled as a real check).
+function CheckResult({ check, plain = false }) {
   return (
-    <div aria-label="Solution check" className={card}>
-      {check.problem && <p className="text-sm text-stone-500">Problem: {check.problem}</p>}
+    <div aria-label={plain ? undefined : 'Solution check'} className={plain ? '' : 'rounded-2xl border border-line bg-surface-2 p-5 shadow-xs'}>
+      {check.problem && <p className="text-sm text-ink-3">Problem: {check.problem}</p>}
       <ol className="mt-2 space-y-1.5">{check.steps.map((s, i) => (
-        <li key={i} className={`rounded-lg border-l-4 p-2 text-sm ${s.ok ? 'border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30' : 'border-red-400 bg-red-50 dark:bg-red-950/30'}`}>
-          <span className="font-mono">{s.text}</span> {s.ok ? '✓' : '✗'}{i === check.firstMistake && <b className="ml-2 text-red-700 dark:text-red-400">← first mistake</b>}
-          {s.note && <p className="mt-0.5 text-stone-700 dark:text-stone-300">{s.note}</p>}
+        <li key={i} className={`rounded-lg border-l-4 p-2 text-sm text-ink ${s.ok ? 'border-success bg-success/10' : 'border-danger bg-danger/10'}`}>
+          <span className="font-mono">{s.text}</span> {s.ok ? '✓' : '✗'}{i === check.firstMistake && <b className="ml-2 text-danger">← first mistake</b>}
+          {s.note && <p className="mt-0.5 text-ink-2">{s.note}</p>}
         </li>
       ))}</ol>
-      {check.correctAnswer && <p className="mt-2 text-sm"><b>Correct answer:</b> {check.correctAnswer}</p>}
-      {check.summary && <p className="mt-1 text-sm">{check.summary}</p>}
-      {check.tip && <p className="mt-1 text-sm text-lumen-800 dark:text-lumen-300">💡 {check.tip}</p>}
+      {check.correctAnswer && <p className="mt-3 text-sm text-ink"><b>Correct answer:</b> {check.correctAnswer}</p>}
+      {check.summary && <p className="mt-1 text-sm text-ink-2">{check.summary}</p>}
+      {check.tip && <p className="mt-1 text-sm text-lumen-700 dark:text-lumen-300">💡 {check.tip}</p>}
     </div>
   );
 }
@@ -383,23 +499,42 @@ export function CheckTab() {
     } catch (err) { setError(err.message); }
     setState('');
   }
+  const controls = (
+    <Panel as="form" onSubmit={check} title="Show me where I went wrong" Icon={ScanSearch}>
+      <div className="space-y-4">
+        <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-line-strong bg-surface-1 px-4 py-6 text-center text-sm text-ink-2 transition hover:border-lumen-500/50 focus-within:shadow-ring">
+          {preview ? <img src={preview} alt="Your working" className="max-h-56 rounded-lg border border-line" /> : <ScanSearch aria-hidden className="h-6 w-6 text-ink-3" />}
+          <span>{preview ? 'Choose another photo' : 'Take or choose a photo of your working'}</span>
+          <input aria-label="Photo of your working" type="file" accept="image/*" capture="environment" onChange={(e) => choose(e.target.files?.[0])} className="sr-only" />
+        </label>
+        <div>
+          <label className={fieldLabel} htmlFor="check-question">The question (optional)</label>
+          <input id="check-question" aria-label="The question (optional)" maxLength={800} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="e.g. Solve 2x + 3 = 11" className={field} />
+        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={!file || state === 'checking'}>{state === 'checking' ? 'Checking your working…' : 'Check my working'}</Button>
+        <p className={muted}>Lumen checks it line by line and shows the first mistake. The photo is deleted after checking.</p>
+      </div>
+    </Panel>
+  );
+  const earlier = items?.filter((c) => c.id !== latest?.id) ?? [];
   return (
-    <div>
-      <form onSubmit={check} className={`${card} mb-4 space-y-2`}>
-        <p className="text-sm font-medium">📸 Show me where I went wrong</p>
-        <p className="text-xs text-stone-500">Take a clear photo of your working. Lumen checks it line by line and shows the first mistake. The photo is deleted after checking.</p>
-        <input aria-label="Photo of your working" type="file" accept="image/*" capture="environment" onChange={(e) => choose(e.target.files?.[0])} className="text-sm" />
-        {preview && <img src={preview} alt="Your working" className="max-h-64 rounded-lg border border-stone-200 dark:border-stone-700" />}
-        <input aria-label="The question (optional)" maxLength={800} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="The question (optional), e.g. Solve 2x + 3 = 11" className={input} />
-        <Button type="submit" disabled={!file || state === 'checking'}>{state === 'checking' ? 'Checking your working…' : 'Check my working'}</Button>
-      </form>
-      {error && <p role="alert" className="mb-2 text-sm text-red-600">{error}</p>}
-      {latest && <div className="mb-4"><CheckResult check={latest} /></div>}
-      {items?.filter((c) => c.id !== latest?.id).length > 0 && (
-        <details><summary className="cursor-pointer text-sm text-stone-500">Earlier checks</summary>
-          <div className="mt-2 space-y-2">{items.filter((c) => c.id !== latest?.id).map((c) => <CheckResult key={c.id} check={c} />)}</div></details>
+    <ToolLayout controls={controls}>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      {latest ? <CheckResult check={latest} /> : (
+        <StageEmpty Icon={ScanSearch} title="Your checked working will appear here" body="Each line is marked right or wrong, the first mistake is pointed out, and you get the correct answer with a tip." />
       )}
-    </div>
+      {earlier.length > 0 && (
+        <section aria-label="Earlier checks">
+          <SectionHead title="Earlier checks" count={earlier.length} />
+          <div className="space-y-3">{earlier.map((c) => <CheckResult key={c.id} check={c} />)}</div>
+        </section>
+      )}
+      {items !== null && !latest && (
+        <Examples title="What a check looks like">
+          <ExampleCard><CheckResult check={SAMPLE_CHECK} plain /></ExampleCard>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -454,11 +589,9 @@ export function FocusTab({ onSaved }) {
   const mm = String(Math.floor(left / 60)).padStart(2, '0');
   const ss = String(left % 60).padStart(2, '0');
   const max = Math.max(1, ...(stats?.week ?? []).map((d) => d.minutes));
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <div className={`${card} text-center`}>
-        <p className="text-sm font-medium">{phase === 'focus' ? '🎯 Focus' : '☕ Break'}</p>
-        <p aria-label="Time left" className="my-3 font-mono text-6xl tabular-nums">{mm}:{ss}</p>
+  const timer = (
+    <Panel title={phase === 'focus' ? '🎯 Focus' : '☕ Break'} Icon={Timer} className="text-center">
+        <p aria-label="Time left" className="my-4 font-mono text-7xl font-semibold tabular-nums tracking-tight text-ink">{mm}:{ss}</p>
         <div className="flex justify-center gap-2">
           {running ? <Button variant="outline" onClick={() => setRunning(false)}>Pause</Button> : <Button onClick={start}>{left < (phase === 'focus' ? focusMin : breakMin) * 60 ? 'Resume' : 'Start'}</Button>}
           <Button variant="ghost" onClick={() => { setRunning(false); setPhase('focus'); setLeft(focusMin * 60); }}>Reset</Button>
@@ -467,21 +600,35 @@ export function FocusTab({ onSaved }) {
           <label>Focus <input aria-label="Focus minutes" type="number" min={1} max={180} disabled={running} value={focusMin} onChange={(e) => setFocusMin(Math.max(1, Math.min(180, Number(e.target.value) || 1)))} className="w-16 rounded border border-stone-300 px-1 dark:border-stone-700 dark:bg-stone-950" /> min</label>
           <label>Break <input aria-label="Break minutes" type="number" min={1} max={60} disabled={running} value={breakMin} onChange={(e) => setBreakMin(Math.max(1, Math.min(60, Number(e.target.value) || 1)))} className="w-16 rounded border border-stone-300 px-1 dark:border-stone-700 dark:bg-stone-950" /> min</label>
         </div>
-        <input aria-label="What are you working on?" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="What are you working on?" className={`${input} mt-3`} />
-        {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
-      </div>
-      <div className={card} aria-label="Focus stats">
-        <p className="text-sm font-medium">Today: {stats?.today.minutes ?? 0} min in {stats?.today.sessions ?? 0} session{stats?.today.sessions === 1 ? '' : 's'}</p>
-        <p className="text-sm text-stone-500">🔥 Streak: {stats?.streak ?? 0} day{stats?.streak === 1 ? '' : 's'}</p>
-        <div className="mt-4 flex h-32 items-end gap-2" role="img" aria-label="Minutes per day this week">
+        <input aria-label="What are you working on?" maxLength={80} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="What are you working on?" className={`${field} mt-4`} />
+        {error && <p role="alert" className="mt-2 text-sm text-danger">{error}</p>}
+    </Panel>
+  );
+  const sessions = stats?.today.sessions ?? 0;
+  return (
+    <ToolLayout controls={timer}>
+      <section aria-label="Focus stats" className="rounded-2xl border border-line bg-surface-2 p-5 shadow-xs">
+        <p className="sr-only">Today: {stats?.today.minutes ?? 0} min in {sessions} session{sessions === 1 ? '' : 's'}. Streak: {stats?.streak ?? 0} day{stats?.streak === 1 ? '' : 's'}</p>
+        <dl aria-hidden className="grid grid-cols-3 gap-3">
+          {[[`${stats?.today.minutes ?? 0} min`, 'Focused today'], [sessions, sessions === 1 ? 'Session today' : 'Sessions today'], [`🔥 ${stats?.streak ?? 0}`, 'Day streak']].map(([v, k]) => (
+            <div key={k} className="rounded-xl border border-line bg-surface-1 p-3">
+              <dd className="tabular text-2xl font-semibold text-ink">{v}</dd><dt className="text-xs text-ink-3">{k}</dt>
+            </div>
+          ))}
+        </dl>
+        <h2 className="mt-6 text-sm font-semibold text-ink">This week</h2>
+        <div className="mt-3 flex h-56 items-end gap-3 border-b border-line pb-px" role="img" aria-label="Minutes per day this week">
           {(stats?.week ?? []).map((d) => (
-            <div key={d.day} className="flex flex-1 flex-col items-center gap-1">
-              <div className="w-full rounded-t bg-lumen-400" style={{ height: `${(d.minutes / max) * 100}%`, minHeight: d.minutes ? 4 : 0 }} title={`${d.day}: ${d.minutes} min`} />
-              <span className="text-[10px] text-stone-500">{new Date(`${d.day}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short' })}</span>
+            <div key={d.day} className="flex h-full flex-1 flex-col items-center justify-end gap-1.5">
+              {d.minutes > 0 && <span className="tabular text-2xs text-ink-3">{d.minutes}</span>}
+              <div className="w-full max-w-14 rounded-t-md bg-lumen-500/80" style={{ height: `${(d.minutes / max) * 85}%`, minHeight: d.minutes ? 4 : 2, opacity: d.minutes ? 1 : 0.25 }} title={`${d.day}: ${d.minutes} min`} />
             </div>
           ))}
         </div>
-      </div>
-    </div>
+        <div aria-hidden className="mt-1.5 flex gap-3">
+          {(stats?.week ?? []).map((d) => <span key={d.day} className="flex-1 text-center text-2xs text-ink-3">{new Date(`${d.day}T00:00:00`).toLocaleDateString(dateLocale(), { weekday: 'short' })}</span>)}
+        </div>
+      </section>
+    </ToolLayout>
   );
 }

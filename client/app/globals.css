@@ -82,12 +82,27 @@ html.low-data .glass { backdrop-filter: none; background: rgb(var(--surface-2));
 .edge-glow { border: 1px solid transparent; background: linear-gradient(rgb(var(--surface-2)), rgb(var(--surface-2))) padding-box, linear-gradient(140deg, rgb(var(--lumen-400) / 0.55), rgb(var(--line) / var(--line-a)) 40%, rgb(var(--line) / var(--line-a)) 70%, rgb(var(--lumen-300) / 0.35)) border-box; }
 /* Empty states inside the tools ("No pictures yet."): a soft accent glow and a mark above the line,
    so an empty list reads as a place waiting to be filled, not as a missing page. */
-.empty-state { display: block;
-  padding: 2.75rem 1.5rem; border: 1px dashed rgb(var(--line) / var(--line-a-strong)); border-radius: 1rem;
-  background: radial-gradient(28rem 10rem at 50% 0%, rgb(var(--lumen-500) / 0.07), transparent 70%), rgb(var(--surface-1) / 0.5);
-  text-align: center; font-size: 0.875rem; line-height: 1.5; color: rgb(var(--ink-2)); text-wrap: balance; }
-.empty-state::before { content: "✦"; display: grid; place-items: center; margin: 0 auto 0.875rem; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem;
-  border: 1px solid rgb(var(--lumen-500) / 0.25); background: rgb(var(--lumen-500) / 0.1); color: rgb(var(--lumen-500)); font-size: 1.1rem; }
+/* "Nothing here yet": a stage-like panel (dot grid, a slow accent glow) tall enough to read as the
+   place where results will appear, rather than a thin strip. .empty-state.compact for tight spots. */
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-height: clamp(14rem, 36dvh, 24rem); padding: 3rem 1.5rem;
+  border: 1px dashed rgb(var(--line) / var(--line-a-strong)); border-radius: 1rem;
+  background-color: rgb(var(--surface-1) / 0.55);
+  background-image: radial-gradient(rgb(var(--line) / calc(var(--line-a) * 1.5)) 1px, transparent 1px),
+    radial-gradient(36% 46% at 50% 50%, rgb(var(--lumen-500) / 0.11), transparent 70%),
+    radial-gradient(30% 40% at 50% 50%, rgb(var(--lumen-300) / 0.07), transparent 70%);
+  background-size: 22px 22px, 180% 180%, 160% 160%;
+  background-position: 0 0, 20% 25%, 80% 75%;
+  animation: empty-drift 22s ease-in-out infinite alternate;
+  text-align: center; font-size: 0.9375rem; line-height: 1.55; color: rgb(var(--ink-2)); text-wrap: balance; }
+.empty-state::before { content: "✦"; display: grid; place-items: center; margin: 0 auto 1.125rem; width: 3.5rem; height: 3.5rem; border-radius: 1.125rem;
+  border: 1px solid rgb(var(--lumen-500) / 0.3); background: rgb(var(--lumen-500) / 0.12); color: rgb(var(--lumen-500)); font-size: 1.35rem;
+  box-shadow: 0 0 0 6px rgb(var(--lumen-500) / 0.05), 0 8px 28px -8px rgb(var(--lumen-500) / 0.45); }
+.empty-state.compact { min-height: 0; padding: 2rem 1.25rem; animation: none; }
+.empty-state.compact::before { width: 2.75rem; height: 2.75rem; font-size: 1.1rem; box-shadow: none; margin-bottom: 0.75rem; }
+@keyframes empty-drift { to { background-position: 0 0, 70% 60%, 25% 35%; } }
+@media (prefers-reduced-motion: reduce) { .empty-state { animation: none; } }
+html.low-data .empty-state, html.reduce-motion .empty-state { animation: none; }
 /* Tool stage (Studio): the big preview area. A faint dot grid and a slow drifting accent glow, so an
    empty stage looks ready rather than blank. The drift stops under reduced motion and low data. */
 .stage { position: relative; isolation: isolate; background-color: rgb(var(--surface-1)); }

@@ -57,7 +57,7 @@ test('a letter to my future self is sealed; the daily digest can be switched on'
   await expect(letters.getByRole('button', { name: 'Read' })).toHaveCount(0);
   await expect(page.getByText('internship')).toHaveCount(0);
 
-  await page.getByRole('tab', { name: '☀️ Daily digest' }).click();
+  await page.getByRole('tab', { name: 'Daily digest' }).click();
   await page.getByLabel('Digest hour').selectOption('7');
   await page.getByLabel('Send me a daily digest').check();
   await page.reload();

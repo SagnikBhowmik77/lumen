@@ -84,7 +84,7 @@ test('trip planner: a plan within budget, with the forecast; gift ideas stay in 
   await expect(trip).toContainText('Sunrise at Tiger Hill');
   await expect(page.getByRole('region', { name: 'My trips' })).toContainText('Darjeeling on a budget');
 
-  await page.getByRole('tab', { name: '🎁 Gifts' }).click();
+  await page.getByRole('tab', { name: 'Gifts' }).click();
   await page.getByLabel('For whom').fill('my grandmother');
   await page.getByLabel('Occasion').fill('birthday');
   await page.getByRole('button', { name: 'Suggest gifts' }).click();
