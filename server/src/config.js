@@ -175,6 +175,11 @@ export const config = {
     firstTextTimeoutMs: numberOr(process.env.AI_FIRST_TEXT_TIMEOUT_MS, 25_000),
     idleTimeoutMs: numberOr(process.env.AI_IDLE_TIMEOUT_MS, 20_000),
     timeoutMs: numberOr(process.env.AI_TIMEOUT_MS, 90_000),
+    // A YouTube video in the message: Gemini watches it before it writes anything (measured
+    // 2026-12-04: a 10-minute video took 26 s to the first words), so the waits are longer.
+    videoFirstResponseTimeoutMs: numberOr(process.env.AI_VIDEO_FIRST_RESPONSE_TIMEOUT_MS, 60_000),
+    videoFirstTextTimeoutMs: numberOr(process.env.AI_VIDEO_FIRST_TEXT_TIMEOUT_MS, 180_000),
+    videoTimeoutMs: numberOr(process.env.AI_VIDEO_TIMEOUT_MS, 300_000),
     // Extra attempts on the same model when Gemini is busy (429/5xx) and nothing has streamed yet.
     // Kept low: moving on to a fallback model answers sooner than waiting on an overloaded one.
     retries: numberOr(process.env.AI_RETRIES, 1),

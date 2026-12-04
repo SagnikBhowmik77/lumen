@@ -66,7 +66,7 @@ you should see**. All example inputs are made up; use them as they are or change
 | 3.1 ⭐ | Message box → **Add images** | The receipt photo + `What is the total and the GST?` | Reads the receipt |
 | 3.2 ⭐ | New chat → drag [`demo/class10-physics-notes.pdf`](demo/class10-physics-notes.pdf) onto the chat (or **Add a file** under the message box) and wait until it shows as ready; **then** type the question | `What are the main points of chapter 1?` · then `What is the lens formula and which page is it on?` | Answers from the notes with **page numbers** (Chapter 1 is on pages 1–2); the file shows in the documents bar |
 | 3.3 | Message box | Paste a news article URL + `Summarise this in 3 points` | Reads the page; a source chip |
-| 3.4 | Message box | Paste a YouTube lecture link + `Summarise this video` | Uses the transcript |
+| 3.4 | Message box | Paste a YouTube link + `Summarise this video lecture in 3 points` | Gemini watches the video, so the first words take 30 s to 2 min (longer for longer videos). For the recording, use a short video (under 10 minutes) and send it before you start talking about it |
 | 3.5 | **Search the web** | `Who won the last IPL final?` | Source chips (falls back to Wikipedia on the free key) |
 | 3.6 | **Draw a sketch** | Draw a triangle → `What shape is this and what is its area formula?` | Sketch input |
 | 3.7 | Microphone | Speak a question in Bengali mixed with English | Mixed-language voice input |

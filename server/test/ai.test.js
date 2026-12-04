@@ -320,6 +320,27 @@ test('a model that opens the stream but never writes is replaced by the fallback
   }
 });
 
+test('a YouTube video gets longer to start answering than a plain question', async () => {
+  const { gemini } = await import('../src/ai/gemini.js');
+  const { slowSseResponse } = await import('./fakeGemini.js');
+  const saved = { text: config.ai.firstTextTimeoutMs, video: config.ai.videoFirstTextTimeoutMs };
+  config.ai.firstTextTimeoutMs = 40;
+  config.ai.videoFirstTextTimeoutMs = 3000;
+  try {
+    // The first words come about 200 ms after the stream opens (Gemini watching the video).
+    use((call) => slowSseResponse(replyEvents('Three points about the video.'), call.signal, 70));
+    const video = { type: 'video', uri: 'https://www.youtube.com/watch?v=jWrYhwByp2g' };
+    const r = await gemini.streamChat({ turns: [{ role: 'user', text: 'Summarise this', media: [video] }] });
+    assert.equal(r.text, 'Three points about the video.');
+
+    // The same slow start without a video still times out, so a stuck model hands over quickly.
+    await assert.rejects(gemini.streamChat({ turns: [{ role: 'user', text: 'Summarise this' }] }), { code: 'ai_timeout' });
+  } finally {
+    config.ai.firstTextTimeoutMs = saved.text;
+    config.ai.videoFirstTextTimeoutMs = saved.video;
+  }
+});
+
 test('a model that goes silent mid-answer keeps what it wrote and is not replaced', async () => {
   const { token } = await signUp();
   const saved = config.ai.idleTimeoutMs;

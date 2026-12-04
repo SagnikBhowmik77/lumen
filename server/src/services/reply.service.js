@@ -31,7 +31,7 @@ import { experimentFor } from './experiments.service.js';
 import { knowledgeFor, knowledgeRule, scheduleIndex } from './brain.service.js';
 
 // A reply lock older than this is assumed to belong to a crashed request.
-const LOCK_MS = Math.max(3 * 60 * 1000, config.ai.timeoutMs * 2);
+const LOCK_MS = Math.max(3 * 60 * 1000, config.ai.timeoutMs * 2, config.ai.videoTimeoutMs + 60_000);
 
 // Replies being written right now: chatId -> { ctrl, userId, replyId }. Lets Stop reach a reply
 // whichever connection (socket, REST, another device) started it. One server process (Render free

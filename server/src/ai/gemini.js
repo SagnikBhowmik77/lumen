@@ -163,8 +163,15 @@ async function attemptOnce({ model, body, signal, onText, apiKey, shared }) {
   const onCallerAbort = () => abort('stopped');
   if (signal?.aborted) throw new AiError('ai_stopped');
   signal?.addEventListener('abort', onCallerAbort, { once: true });
-  const firstTimer = setTimeout(() => abort('no-response'), config.ai.firstResponseTimeoutMs);
-  const totalTimer = setTimeout(() => abort('timeout'), config.ai.timeoutMs);
+  // A video in the request is watched before any words come, so it gets longer waits.
+  const video = body.input?.some((step) => step.content?.some((c) => c.type === 'video'));
+  const limits = {
+    first: video ? Math.max(config.ai.firstResponseTimeoutMs, config.ai.videoFirstResponseTimeoutMs) : config.ai.firstResponseTimeoutMs,
+    firstText: video ? Math.max(config.ai.firstTextTimeoutMs, config.ai.videoFirstTextTimeoutMs) : config.ai.firstTextTimeoutMs,
+    total: video ? Math.max(config.ai.timeoutMs, config.ai.videoTimeoutMs) : config.ai.timeoutMs,
+  };
+  const firstTimer = setTimeout(() => abort('no-response'), limits.first);
+  const totalTimer = setTimeout(() => abort('timeout'), limits.total);
   // Watches for a stream that is open but silent: first the wait for the first words, then the
   // gap between words. Keep-alive comments don't count; only text does.
   let textTimer = null;
@@ -195,7 +202,7 @@ async function attemptOnce({ model, body, signal, onText, apiKey, shared }) {
     }
     clearTimeout(firstTimer);
     if (!res.ok) throw await httpError(res, model, body.tools);
-    watchText(config.ai.firstTextTimeoutMs, 'no-text');
+    watchText(limits.firstText, 'no-text');
 
     let usage = null;
     let status = null;
