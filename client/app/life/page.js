@@ -28,7 +28,7 @@ function LifePage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="life" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/life?tab=${t}`)} tabsLabel="Life"
+    <FeatureShell area="life" tool="all" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/life?tab=${t}`)} tabsLabel="Life"
       off={<p className="empty-state">These tools are switched off on this site.</p>}>
       {tab === 'money' && <MoneyTab />}
       {tab === 'habits' && <HabitsTab />}

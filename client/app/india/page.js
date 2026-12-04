@@ -28,7 +28,7 @@ function IndiaPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="india" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/india?tab=${t}`)} tabsLabel="For India"
+    <FeatureShell area="india" tool="all" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/india?tab=${t}`)} tabsLabel="For India"
       off={<p className="empty-state">These tools are switched off on this site.</p>}>
       {tab === 'schemes' && <SchemesTab />}
       {tab === 'forms' && <FormsTab />}
