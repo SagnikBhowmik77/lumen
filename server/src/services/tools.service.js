@@ -40,31 +40,75 @@ const WMO = [[0, '☀️ Clear'], [1, '🌤️ Mostly clear'], [2, '⛅ Partly c
   [95, '⛈️ Thunderstorm'], [96, '⛈️ Thunderstorm, hail'], [99, '⛈️ Thunderstorm, hail']];
 const describe = (code) => (WMO.findLast(([c]) => c <= code) ?? [0, 'Unknown'])[1];
 
+// Weather from Open-Meteo first; when it is rate-limited or down, from wttr.in (also free, no key).
+// Render's free servers share outgoing addresses with many other apps, so Open-Meteo answers 429
+// there from time to time (seen live 2026-12-04) although it works from a home connection.
 export async function weather(city) {
   const name = city.trim().slice(0, 80);
   return cached(`w:${name.toLowerCase()}`, 10 * 60_000, async () => {
-    const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, count: '1', language: 'en', format: 'json' })}`, 'The weather service');
-    const place = geo?.results?.[0];
-    if (!place) throw new HttpError(404, 'place_not_found', `No place called "${name}" was found`);
-    const f = await getJson(`https://api.open-meteo.com/v1/forecast?${new URLSearchParams({
-      latitude: place.latitude, longitude: place.longitude, timezone: 'auto', forecast_days: '3',
-      current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
-      daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
-    })}`, 'The weather service');
-    return {
-      place: [place.name, place.admin1, place.country].filter(Boolean).join(', '),
-      time: f.current.time,
-      current: {
-        temperature: f.current.temperature_2m, feelsLike: f.current.apparent_temperature, humidity: f.current.relative_humidity_2m,
-        wind: f.current.wind_speed_10m, summary: describe(f.current.weather_code),
-      },
-      days: f.daily.time.map((day, i) => ({
-        day, summary: describe(f.daily.weather_code[i]), max: f.daily.temperature_2m_max[i], min: f.daily.temperature_2m_min[i],
-        rainChance: f.daily.precipitation_probability_max?.[i] ?? null,
-      })),
-      source: { name: 'Open-Meteo', url: 'https://open-meteo.com/' },
-    };
+    try {
+      return await openMeteo(name);
+    } catch (err) {
+      if (err.code !== 'tool_unavailable') throw err;
+      try { return await wttr(name); } catch (second) { throw second.code === 'place_not_found' ? second : err; }
+    }
   });
+}
+
+async function openMeteo(name) {
+  const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, count: '1', language: 'en', format: 'json' })}`, 'The weather service');
+  const place = geo?.results?.[0];
+  if (!place) throw new HttpError(404, 'place_not_found', `No place called "${name}" was found`);
+  const f = await getJson(`https://api.open-meteo.com/v1/forecast?${new URLSearchParams({
+    latitude: place.latitude, longitude: place.longitude, timezone: 'auto', forecast_days: '3',
+    current: 'temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m',
+    daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
+  })}`, 'The weather service');
+  return {
+    place: [place.name, place.admin1, place.country].filter(Boolean).join(', '),
+    time: f.current.time,
+    current: {
+      temperature: f.current.temperature_2m, feelsLike: f.current.apparent_temperature, humidity: f.current.relative_humidity_2m,
+      wind: f.current.wind_speed_10m, summary: describe(f.current.weather_code),
+    },
+    days: f.daily.time.map((day, i) => ({
+      day, summary: describe(f.daily.weather_code[i]), max: f.daily.temperature_2m_max[i], min: f.daily.temperature_2m_min[i],
+      rainChance: f.daily.precipitation_probability_max?.[i] ?? null,
+    })),
+    source: { name: 'Open-Meteo', url: 'https://open-meteo.com/' },
+  };
+}
+
+// wttr.in describes the weather in words (its codes differ from WMO), so the emoji comes from them.
+const WORDS = [[/thunder/i, '⛈️'], [/snow|sleet|blizzard|ice/i, '❄️'], [/rain|drizzle|shower/i, '🌧️'], [/fog|mist|haze|smoke|dust/i, '🌫️'],
+  [/overcast/i, '☁️'], [/partly|patchy/i, '⛅'], [/cloud/i, '☁️'], [/clear|sunny/i, '☀️']];
+const fromWords = (text = '') => {
+  const words = String(text).trim();
+  if (!words) return 'Unknown';
+  return `${(WORDS.find(([re]) => re.test(words)) ?? [null, '🌡️'])[1]} ${words[0].toUpperCase()}${words.slice(1).toLowerCase()}`;
+};
+
+async function wttr(name) {
+  const w = await getJson(`https://wttr.in/${encodeURIComponent(name)}?format=j1`, 'The weather service');
+  const now = w?.current_condition?.[0];
+  const area = w?.nearest_area?.[0];
+  if (!now || !area || !Array.isArray(w.weather)) throw new HttpError(404, 'place_not_found', `No place called "${name}" was found`);
+  const value = (list) => list?.[0]?.value;
+  return {
+    place: [value(area.areaName), value(area.region), value(area.country)].filter(Boolean).join(', '),
+    time: now.localObsDateTime ?? null,
+    current: {
+      temperature: Number(now.temp_C), feelsLike: Number(now.FeelsLikeC), humidity: Number(now.humidity),
+      wind: Number(now.windspeedKmph), summary: fromWords(value(now.weatherDesc)),
+    },
+    days: w.weather.map((d) => ({
+      day: d.date,
+      summary: fromWords(value((d.hourly?.[4] ?? d.hourly?.[0])?.weatherDesc)),
+      max: Number(d.maxtempC), min: Number(d.mintempC),
+      rainChance: d.hourly?.length ? Math.max(...d.hourly.map((h) => Number(h.chanceofrain) || 0)) : null,
+    })),
+    source: { name: 'wttr.in', url: 'https://wttr.in/' },
+  };
 }
 
 export async function currency(from, to, amount = 1) {

@@ -42,6 +42,35 @@ test('weather card: real-shaped data from Open-Meteo, city not found, service do
   assert.equal((await t.api('GET', '/api/tools/weather?city=Delhi')).status, 401);
 });
 
+test('weather card: when Open-Meteo is rate-limited (429), wttr.in answers instead', async () => {
+  const { token } = await signUp();
+  const urls = [];
+  __setToolsFetch(async (url) => {
+    urls.push(url);
+    if (url.includes('open-meteo.com')) return jsonResponse(429, { reason: 'Too many requests' });
+    return jsonResponse(200, {
+      current_condition: [{ temp_C: '21', FeelsLikeC: '21', humidity: '73', windspeedKmph: '7', localObsDateTime: '2026-12-04 07:51 PM', weatherDesc: [{ value: 'Smoky haze' }] }],
+      nearest_area: [{ areaName: [{ value: 'Calcutta' }], region: [{ value: 'West Bengal' }], country: [{ value: 'India' }] }],
+      weather: [
+        { date: '2026-12-04', maxtempC: '27', mintempC: '17', hourly: [{ chanceofrain: '0', weatherDesc: [{ value: 'Sunny' }] }] },
+        { date: '2026-12-05', maxtempC: '26', mintempC: '16', hourly: [{ chanceofrain: '10' }, { chanceofrain: '40' }, {}, {}, { chanceofrain: '20', weatherDesc: [{ value: 'Patchy rain nearby' }] }] },
+      ],
+    });
+  });
+  const res = await t.api('GET', '/api/tools/weather?city=Kolkata', { token });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.source.name, 'wttr.in');
+  assert.equal(res.body.place, 'Calcutta, West Bengal, India');
+  assert.deepEqual([res.body.current.temperature, res.body.current.humidity, res.body.current.summary], [21, 73, '🌫️ Smoky haze']);
+  assert.deepEqual(res.body.days.map((d) => [d.summary, d.max, d.rainChance]), [['☀️ Sunny', 27, 0], ['🌧️ Patchy rain nearby', 26, 40]]);
+  assert.match(urls.at(-1), /^https:\/\/wttr\.in\/Kolkata\?format=j1$/);
+  // Both services failing still reports the first service's error, as before.
+  __setToolsFetch(async (url) => jsonResponse(url.includes('open-meteo.com') ? 429 : 503, {}));
+  const down = await t.api('GET', '/api/tools/weather?city=Pune', { token });
+  assert.equal(down.body.error.code, 'tool_unavailable');
+  assert.match(down.body.error.message, /\(429\)/);
+});
+
 test('currency card: ECB rates via Frankfurter; codes checked', async () => {
   const { token } = await signUp();
   __setToolsFetch(async (url) => (url.includes('symbols=XYZ') ? jsonResponse(200, { rates: {} }) : jsonResponse(200, { base: 'USD', date: '2026-11-23', rates: { INR: 92.92 } })));
