@@ -11,12 +11,19 @@ import { useAuth } from '@/lib/auth';
 import { useSite } from '@/lib/site';
 import { Markdown } from '@/lib/markdown';
 import { TAG_COLORS } from '@/lib/categories';
+import { FolderSearch, Library, Link2, MessageSquareText, NotebookPen, Scissors, Search } from 'lucide-react';
 import { Button, Splash } from '@/components/ui';
+import { ExampleCard, Examples, Panel, PromptChips, Segmented, StageEmpty, ToolLayout, field, fieldLabel, muted, tile, tileGrid } from '@/components/ToolKit';
 
-const card = 'rounded-xl border border-line bg-surface-2 p-4';
-const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
-const select = input.replace('w-full ', '');
-const empty = 'empty-state';
+const card = 'rounded-2xl border border-line bg-surface-2 p-5 shadow-xs';
+// Examples (shown under an "Examples" label or as chips that fill the box; never saved by themselves).
+const ASK_IDEAS = ['What did Lumen say about my resume?', 'The recipe I asked for last month', 'How do closures work in JavaScript?'];
+const FOLDER_IDEAS = [['💻', 'JavaScript and web development', 'Coding'], ['🎓', 'Exam preparation and revision', 'Exams'], ['🍲', 'Recipes and cooking', 'Food']];
+const KNOWLEDGE_SAMPLES = [
+  ['📝', 'Class timetable', 'Mon/Wed: Physics 9–10, Maths 11–12. Fri: lab 2–4.'],
+  ['✂️', 'Wi-Fi at the office', 'Network LumenNet; ask IT for the guest password.'],
+  ['🔗', 'Leave policy', 'A saved page: Lumen reads it once and answers from it later.'],
+];
 const date = (d) => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const chatLink = (chatId, messageId) => `/?chat=${chatId}${messageId ? `#m-${messageId}` : ''}`;
 
@@ -49,52 +56,59 @@ function AskTab() {
     try { setAnswer(await api('/api/brain/answer', { method: 'POST', body: { q, ...(days && { days: Number(days) }) } })); } catch (err) { setMsg(err.message); } finally { setBusy(''); }
   }
   const behind = status && status.questions > status.indexed;
-  return (
-    <div aria-label="Ask my past chats" className="space-y-3">
-      <form onSubmit={search} className={`${card} space-y-2`}>
-        <label className="block text-sm font-medium" htmlFor="brain-q">Ask your past chats</label>
-        <div className="flex flex-wrap gap-2">
-          <input id="brain-q" required minLength={2} maxLength={500} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. What did Lumen say about my resume?" className={`${input} min-w-0 flex-1`} />
-          <select aria-label="When" value={days} onChange={(e) => setDays(e.target.value)} className={select}>
+  const controls = (
+    <Panel as="form" onSubmit={search} title="Ask your past chats" Icon={MessageSquareText}>
+      <div className="space-y-4">
+        <textarea id="brain-q" aria-label="Ask your past chats" required minLength={2} maxLength={500} rows={3} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. What did Lumen say about my resume?" className={`${field} resize-none`} />
+        <PromptChips prompts={ASK_IDEAS} onPick={setQ} />
+        <div>
+          <label className={fieldLabel} htmlFor="brain-when">When</label>
+          <select id="brain-when" aria-label="When" value={days} onChange={(e) => setDays(e.target.value)} className={field}>
             <option value="">Any time</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="365">Last year</option>
           </select>
-          <Button type="submit" disabled={busy === 'search'}>{busy === 'search' ? 'Searching…' : 'Search'}</Button>
         </div>
-        <p className="text-xs text-stone-500">Finds your earlier questions by meaning (in any language), not just matching words.
+        <Button type="submit" size="lg" className="w-full" disabled={busy === 'search'}>{busy === 'search' ? 'Searching…' : 'Search'}</Button>
+        <p className={muted}>Finds your earlier questions by meaning (in any language), not just matching words.
           {status && <> {status.indexed} of {status.questions} questions searchable.</>}
           {behind && <> <button type="button" onClick={index} disabled={busy === 'index'} className="text-lumen-700 underline dark:text-lumen-300">{busy === 'index' ? 'Working…' : 'Make older ones searchable'}</button></>}
         </p>
-      </form>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      {results && (results.length === 0 ? <p className={empty}>Nothing close enough in your chats.</p> : (
-        <>
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">{results.length} past question(s)</h2>
+      </div>
+    </Panel>
+  );
+  return (
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      {!results ? (
+        <StageEmpty Icon={MessageSquareText} title="Your past questions will appear here" body="Ask the way you remember it. Lumen finds the questions you asked before, even in other words or another language, and can write one answer from them." />
+      ) : results.length === 0 ? <p className="empty-state">Nothing close enough in your chats.</p> : (
+        <section aria-label="Search results" className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-ink">{results.length} past question(s)</h2>
             <Button variant="outline" onClick={write} disabled={busy === 'answer'}>{busy === 'answer' ? 'Writing…' : '✨ Write one answer from these'}</Button>
           </div>
           {answer?.answer && (
-            <div role="region" aria-label="Answer from your chats" className={`${card} border-lumen-300 dark:border-lumen-700`}>
+            <div role="region" aria-label="Answer from your chats" className="rounded-2xl border border-lumen-500/30 bg-surface-2 p-5 shadow-sm">
               <div className="text-sm"><Markdown text={answer.answer} /></div>
-              <ol className="mt-2 list-decimal space-y-0.5 pl-5 text-xs text-stone-500">
+              <ol className="mt-3 list-decimal space-y-0.5 pl-5 text-xs text-ink-3">
                 {answer.sources.map((s) => <li key={s.messageId}><Link href={chatLink(s.chatId, s.messageId)} className="underline">{s.chatTitle}</Link> · {date(s.at)}</li>)}
               </ol>
             </div>
           )}
           <ul className="space-y-2" data-private aria-label="Past questions">
             {results.map((r) => (
-              <li key={r.messageId} className={card}>
-                <div className="flex flex-wrap items-baseline gap-2 text-xs text-stone-500">
+              <li key={r.messageId} className={tile}>
+                <div className="flex flex-wrap items-baseline gap-2 text-xs text-ink-3">
                   <Link href={chatLink(r.chatId, r.messageId)} className="font-medium text-lumen-700 hover:underline dark:text-lumen-300">{r.chatTitle}</Link>
                   <span>{date(r.at)}</span><span className="ml-auto">match {Math.round(r.score * 100)}%</span>
                 </div>
-                <p className="mt-1 text-sm font-medium">“{r.question}”</p>
-                {r.answer && <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{r.answer}</p>}
+                <p className="mt-1 text-sm font-medium text-ink">“{r.question}”</p>
+                {r.answer && <p className="mt-1 text-sm text-ink-2">{r.answer}</p>}
               </li>
             ))}
           </ul>
-        </>
-      ))}
-    </div>
+        </section>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -125,44 +139,59 @@ function KnowledgeTab() {
     if (!window.confirm(`Delete “${it.title}”?`)) return;
     try { await api(`/api/brain/knowledge/${it.id}`, { method: 'DELETE' }); setItems((l) => l.filter((x) => x.id !== it.id)); } catch (err) { setMsg(err.message); }
   }
+  const controls = (
+    <Panel as="form" onSubmit={add} aria-label="Add to knowledge base" title="Add to your knowledge base" Icon={Library}>
+      <div className="space-y-4">
+        <Segmented label="Kind" value={form.kind} onChange={(v) => setForm({ ...form, kind: v })} options={[['note', 'Note', NotebookPen], ['snippet', 'Snippet', Scissors], ['link', 'Link', Link2]]} />
+        {form.kind === 'link'
+          ? <input required type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://…" aria-label="Link" className={field} />
+          : <input required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" aria-label="Title" className={field} />}
+        {form.kind !== 'link' && <textarea required rows={6} maxLength={8000} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder={form.kind === 'snippet' ? 'Paste the snippet' : 'Write the note'} aria-label="Text" className={field} />}
+        <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="Tags, comma separated (optional)" aria-label="Tags" className={field} />
+        <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
+        <p className={muted}>Lumen uses the most relevant items when it answers you (you can switch any item off), and says so in “Why did it say that?”. Links: the page is read once when saved.</p>
+      </div>
+    </Panel>
+  );
   return (
-    <div aria-label="Knowledge base" className="space-y-3">
-      <form onSubmit={add} className={`${card} space-y-2`} aria-label="Add to knowledge base">
-        <div className="flex flex-wrap gap-2">
-          <select aria-label="Kind" value={form.kind} onChange={(e) => setForm({ ...form, kind: e.target.value })} className={select}>
-            <option value="note">📝 Note</option><option value="snippet">✂️ Snippet</option><option value="link">🔗 Link</option>
-          </select>
-          {form.kind === 'link'
-            ? <input required type="url" value={form.url} onChange={(e) => setForm({ ...form, url: e.target.value })} placeholder="https://…" aria-label="Link" className={`${input} min-w-0 flex-1`} />
-            : <input required maxLength={120} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Title" aria-label="Title" className={`${input} min-w-0 flex-1`} />}
-        </div>
-        {form.kind !== 'link' && <textarea required rows={3} maxLength={8000} value={form.text} onChange={(e) => setForm({ ...form, text: e.target.value })} placeholder={form.kind === 'snippet' ? 'Paste the snippet' : 'Write the note'} aria-label="Text" className={input} />}
-        <div className="flex flex-wrap items-center gap-2">
-          <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="Tags, comma separated (optional)" aria-label="Tags" className={`${input} min-w-0 flex-1`} />
-          <Button type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</Button>
-        </div>
-        <p className="text-xs text-stone-500">Lumen uses the most relevant items when it answers you (you can switch any item off), and says so in “Why did it say that?”. Links: the page is read once when saved.</p>
-      </form>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your knowledge base…" aria-label="Search knowledge" className={input} />
-      {!items ? <p className="text-sm text-stone-500">Loading…</p> : !items.length ? <p className={empty}>Nothing saved yet.</p> : (
-        <ul className="space-y-2" data-private aria-label="Knowledge items">
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      <div className="relative">
+        <Search aria-hidden className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search your knowledge base…" aria-label="Search knowledge" className={`${field} pl-10`} />
+      </div>
+      {!items ? <p className={muted}>Loading…</p> : !items.length ? (
+        q ? <p className="empty-state compact">Nothing matches “{q}”.</p>
+          : <StageEmpty Icon={Library} title="Nothing saved yet." body="Save notes, snippets and links you want Lumen to know: your class timetable, a recipe, your company's leave policy. It uses them when they help." />
+      ) : (
+        <ul className={tileGrid} data-private aria-label="Knowledge items">
           {items.map((it) => (
-            <li key={it.id} className={card}>
-              <div className="flex flex-wrap items-center gap-2">
+            <li key={it.id} className={`${tile} flex flex-col`}>
+              <div className="flex items-start gap-2">
                 <span aria-hidden>{{ note: '📝', snippet: '✂️', link: '🔗' }[it.kind]}</span>
-                <span className="font-medium">{it.title}</span>
-                {it.tags.map((t) => <span key={t} className="rounded bg-stone-100 px-1.5 text-xs dark:bg-stone-800">#{t}</span>)}
-                <label className="ml-auto flex items-center gap-1 text-xs"><input type="checkbox" checked={it.useInAnswers} onChange={() => toggle(it)} aria-label={`Use ${it.title} in answers`} />Use in answers</label>
-                <Button variant="ghost" className="px-2 py-1 text-xs text-red-600" onClick={() => remove(it)} aria-label={`Delete ${it.title}`}>Delete</Button>
+                <span className="min-w-0 flex-1 font-medium text-ink">{it.title}</span>
+                <Button variant="ghost" size="xs" className="text-danger" onClick={() => remove(it)} aria-label={`Delete ${it.title}`}>Delete</Button>
               </div>
               {it.url && <a href={it.url} target="_blank" rel="noreferrer" className="block truncate text-xs text-lumen-700 underline dark:text-lumen-300">{it.url}</a>}
-              {it.text && <p className="mt-1 whitespace-pre-wrap text-sm text-stone-700 dark:text-stone-300">{it.text.length > 400 ? `${it.text.slice(0, 400)}…` : it.text}</p>}
+              {it.text && <p className="mt-1 line-clamp-5 whitespace-pre-wrap text-sm text-ink-2">{it.text.length > 400 ? `${it.text.slice(0, 400)}…` : it.text}</p>}
+              <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
+                {it.tags.map((t) => <span key={t} className="rounded-full bg-ink/[0.06] px-2 text-xs text-ink-2">#{t}</span>)}
+                <label className="ml-auto flex items-center gap-1.5 text-xs text-ink-2"><input type="checkbox" className="accent-lumen-500" checked={it.useInAnswers} onChange={() => toggle(it)} aria-label={`Use ${it.title} in answers`} />Use in answers</label>
+              </div>
             </li>
           ))}
         </ul>
       )}
-    </div>
+      {items !== null && !q && (
+        <Examples title="Things people save">
+          <div className={tileGrid}>
+            {KNOWLEDGE_SAMPLES.map(([icon, title, text]) => (
+              <ExampleCard key={title}><p className="font-medium text-ink">{icon} {title}</p><p className="mt-1 text-ink-2">{text}</p></ExampleCard>
+            ))}
+          </div>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -194,43 +223,53 @@ function FoldersTab({ categories }) {
     if (!window.confirm(`Delete the folder “${f.name}”? Its chats stay.`)) return;
     try { await api(`/api/brain/folders/${f.id}`, { method: 'DELETE' }); setFolders((l) => l.filter((x) => x.id !== f.id)); if (open === f.id) setOpen(null); } catch (err) { setMsg(err.message); }
   }
-  return (
-    <div aria-label="Smart folders" className="space-y-3">
-      <form onSubmit={create} className={`${card} space-y-2`} aria-label="New smart folder">
+  const controls = (
+    <Panel as="form" onSubmit={create} aria-label="New smart folder" title="New smart folder" Icon={FolderSearch}>
+      <div className="space-y-4">
         <div className="flex gap-2">
-          <input maxLength={8} value={form.emoji} onChange={(e) => setForm({ ...form, emoji: e.target.value })} aria-label="Folder emoji" className={`${input} w-14 text-center`} />
-          <input required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Folder name, e.g. JavaScript" aria-label="Folder name" className={`${input} min-w-0 flex-1`} />
+          <input maxLength={8} value={form.emoji} onChange={(e) => setForm({ ...form, emoji: e.target.value })} aria-label="Folder emoji" className={`${field} w-16 text-center`} />
+          <input required maxLength={60} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Folder name, e.g. JavaScript" aria-label="Folder name" className={field} />
         </div>
-        <input maxLength={200} value={form.query} onChange={(e) => setForm({ ...form, query: e.target.value })} placeholder="Chats about… (by meaning), e.g. JavaScript and web development" aria-label="Chats about" className={input} />
-        <div className="flex flex-wrap gap-2">
-          <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="and/or tags (comma separated)" aria-label="Folder tags" className={`${input} min-w-0 flex-1`} />
-          <select aria-label="Folder category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={select}>
+        <div>
+          <label className={fieldLabel} htmlFor="folder-about">Chats about (by meaning)</label>
+          <input id="folder-about" maxLength={200} value={form.query} onChange={(e) => setForm({ ...form, query: e.target.value })} placeholder="e.g. JavaScript and web development" aria-label="Chats about" className={field} />
+        </div>
+        <PromptChips label="Ideas" prompts={FOLDER_IDEAS.map(([, q]) => q)} onPick={(q) => { const [emoji, , name] = FOLDER_IDEAS.find(([, x]) => x === q); setForm({ ...form, emoji, name, query: q }); }} />
+        <div className="grid grid-cols-2 gap-3">
+          <input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="and/or tags" aria-label="Folder tags" className={field} />
+          <select aria-label="Folder category" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className={field}>
             <option value="">Any category</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
-          <Button type="submit">Create folder</Button>
         </div>
-        <p className="text-xs text-stone-500">Folders fill themselves: new chats on the topic show up without moving anything.</p>
-      </form>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      {!folders ? <p className="text-sm text-stone-500">Loading…</p> : !folders.length ? <p className={empty}>No smart folders yet.</p> : (
-        <ul className="space-y-2">
+        <Button type="submit" size="lg" className="w-full">Create folder</Button>
+        <p className={muted}>Folders fill themselves: new chats on the topic show up without moving anything.</p>
+      </div>
+    </Panel>
+  );
+  return (
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      {!folders ? <p className={muted}>Loading…</p> : !folders.length ? (
+        <StageEmpty Icon={FolderSearch} title="No smart folders yet." body="Describe a topic and Lumen gathers every chat about it, old and new, without you moving anything." />
+      ) : (
+        <ul className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(300px,1fr))]">
           {folders.map((f) => (
-            <li key={f.id} className={card}>
+            <li key={f.id} className={`${tile} ${open === f.id ? 'col-span-full' : ''}`}>
               <div className="flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => setOpen(open === f.id ? null : f.id)} aria-expanded={open === f.id} className="font-medium hover:underline">{f.emoji} {f.name}</button>
-                <span className="text-xs text-stone-500">{[f.query && `about “${f.query}”`, f.tags.length && f.tags.map((t) => `#${t}`).join(' '), f.category].filter(Boolean).join(' · ')}</span>
-                <Button variant="ghost" className="ml-auto px-2 py-1 text-xs text-red-600" onClick={() => remove(f)} aria-label={`Delete folder ${f.name}`}>Delete</Button>
+                <button type="button" onClick={() => setOpen(open === f.id ? null : f.id)} aria-expanded={open === f.id} className="font-medium text-ink hover:underline">{f.emoji} {f.name}</button>
+                <Button variant="ghost" size="xs" className="ml-auto text-danger" onClick={() => remove(f)} aria-label={`Delete folder ${f.name}`}>Delete</Button>
+                <span className="basis-full text-xs text-ink-3">{[f.query && `about “${f.query}”`, f.tags.length && f.tags.map((t) => `#${t}`).join(' '), f.category].filter(Boolean).join(' · ')}</span>
               </div>
-              {open === f.id && (!inside ? <p className="mt-2 text-xs text-stone-500">Loading…</p> : !inside.length ? <p className="mt-2 text-xs text-stone-500">No chats match yet.</p> : (
-                <ul className="mt-2 space-y-1 text-sm" aria-label={`Chats in ${f.name}`} data-private>
-                  {inside.map((c) => <li key={c.id}><Link href={chatLink(c.id)} className="hover:underline">{c.title}</Link> <span className="text-xs text-stone-500">{date(c.lastMessageAt)}</span></li>)}
+              {open === f.id && (!inside ? <p className="mt-2 text-xs text-ink-3">Loading…</p> : !inside.length ? <p className="mt-2 text-xs text-ink-3">No chats match yet.</p> : (
+                <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2" aria-label={`Chats in ${f.name}`} data-private>
+                  {inside.map((c) => <li key={c.id} className="rounded-lg border border-line bg-surface-1 px-3 py-2"><Link href={chatLink(c.id)} className="text-ink hover:underline">{c.title}</Link> <span className="text-xs text-ink-3">{date(c.lastMessageAt)}</span></li>)}
                 </ul>
               ))}
             </li>
           ))}
         </ul>
       )}
-    </div>
+    </ToolLayout>
   );
 }
 
@@ -253,7 +292,7 @@ function TagsTab() {
   };
   const setBrain = (key, value) => save({ brain: { [key]: value } }, { brain: { ...user.settings?.brain, [key]: value } });
   return (
-    <div className="space-y-4">
+    <div className="grid items-start gap-4 2xl:grid-cols-2">
       <section className={card} aria-label="Tag colours">
         <h2 className="mb-2 font-semibold">🏷 Tag colours</h2>
         {!tags ? <p className="text-sm text-stone-500">Loading…</p> : !tags.length ? <p className="text-sm text-stone-500">No tags yet. Add tags to chats from their ⋯ menu.</p> : (
@@ -295,7 +334,7 @@ function BrainPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="brain" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/brain?tab=${t}`)} tabsLabel="Second brain"
+    <FeatureShell area="brain" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/brain?tab=${t}`)} tabsLabel="Second brain" tool={['ask', 'knowledge', 'folders']}
       off={<p className="empty-state">These tools are switched off on this site.</p>}>
       {tab === 'ask' && <AskTab />}
       {tab === 'knowledge' && <KnowledgeTab />}
