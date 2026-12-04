@@ -10,7 +10,7 @@ import { Button } from './ui';
 
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
-const empty = 'rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700';
+const empty = 'empty-state';
 const when = (d) => new Date(d).toLocaleString(dateLocale(), clockOpts({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' }));
 const dateOnly = (d) => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long', year: 'numeric' });
 // A Date as the value of <input type="datetime-local"> (local time).

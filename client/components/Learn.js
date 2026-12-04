@@ -12,7 +12,7 @@ import { Button } from './ui';
 
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
-const empty = 'rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700';
+const empty = 'empty-state';
 const BOX = ['new', 'day 1', 'day 3', 'day 7', 'learned'];
 
 function useList(path, key) {

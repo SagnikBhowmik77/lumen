@@ -2,12 +2,12 @@
 import { dateLocale } from '@/lib/format';
 // 🗑 Trash: chats deleted in the last 30 days. Restore them, or delete them for good.
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import FeatureShell from '@/components/FeatureShell';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useT } from '@/lib/i18n';
-import { Button, Logo, Splash } from '@/components/ui';
+import { Button, Splash } from '@/components/ui';
 
 export default function TrashPage() {
   const { user } = useAuth();
@@ -31,17 +31,11 @@ export default function TrashPage() {
     try { await api('/api/chats/trash', { method: 'DELETE' }); setChats([]); } catch (err) { setMsg(err.message); }
   }
   return (
-    <div className="mx-auto max-w-2xl px-4 py-6">
-      <div className="mb-4 flex items-center gap-3">
-        <Link href="/"><Logo /></Link>
-        <span className="text-stone-400">/</span>
-        <h1 className="text-lg font-semibold">{t('trash.title')}</h1>
-        <Link href="/" className="ml-auto text-sm text-lumen-700 hover:underline dark:text-lumen-300">{t('back')}</Link>
-      </div>
-      <p className="mb-3 text-sm text-stone-500">{t('trash.intro')}</p>
+    <FeatureShell area="trash" title={t('trash.title').replace(/^🗑\s*/u, '')} blurb={t('trash.intro')}
+      stats={chats?.length ? [[chats.length, chats.length === 1 ? 'chat' : 'chats']] : null}>
       {msg && <p role="status" className="mb-2 text-sm">{msg}</p>}
       {!chats ? <p className="text-sm text-stone-500">…</p> : !chats.length ? (
-        <p className="rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700">{t('trash.empty')}</p>
+        <p className="empty-state">{t('trash.empty')}</p>
       ) : (
         <>
           <ul className="space-y-2" data-private>
@@ -57,6 +51,6 @@ export default function TrashPage() {
           <div className="mt-4 flex justify-end"><Button variant="outline" className="text-red-600" onClick={emptyAll}>{t('trash.emptyAll')}</Button></div>
         </>
       )}
-    </div>
+    </FeatureShell>
   );
 }

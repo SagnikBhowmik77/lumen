@@ -4,11 +4,12 @@ import { X as XClose } from 'lucide-react';
 // 🔖 Saved: every message the person bookmarked, newest first, with a link back into its chat.
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import FeatureShell from '@/components/FeatureShell';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { Markdown } from '@/lib/markdown';
-import { Logo, Splash } from '@/components/ui';
+import { Splash } from '@/components/ui';
 
 export default function SavedPage() {
   const { user } = useAuth();
@@ -30,16 +31,10 @@ export default function SavedPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-6 flex items-center gap-3">
-        <Link href="/"><Logo /></Link>
-        <span className="text-stone-400">/</span>
-        <h1 className="text-lg font-semibold">🔖 Saved messages</h1>
-        <Link href="/" className="ml-auto text-sm text-lumen-700 hover:underline dark:text-lumen-300">← Back to chats</Link>
-      </div>
+    <FeatureShell area="saved" stats={items?.length ? [[items.length, items.length === 1 ? 'saved message' : 'saved messages']] : null}>
       {error && <p role="alert" className="mb-3 text-sm text-red-600">{error}</p>}
       {!items ? <p className="text-sm text-stone-500">Loading…</p> : items.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700">
+        <p className="empty-state">
           Nothing saved yet. Press 🔖 under any message to keep it here.
         </p>
       ) : (
@@ -61,6 +56,6 @@ export default function SavedPage() {
           ))}
         </ul>
       )}
-    </div>
+    </FeatureShell>
   );
 }

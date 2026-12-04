@@ -21,7 +21,7 @@ test('reactions, save to the Saved page and pin to the top of the chat', async (
   // Pages beyond chat are in the sidebar's Explore menu.
   await page.getByRole('button', { name: 'Explore' }).click();
   await page.getByRole('menuitem', { name: 'Saved messages' }).click();
-  await expect(page.getByRole('heading', { name: '🔖 Saved messages' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Saved messages', level: 1 })).toBeVisible();
   await expect(page.getByText(/Test reply to: Tell me about Kolkata/)).toBeVisible();
   await page.getByRole('link', { name: /About Tell me about Kolkata/ }).click();
   await expect(reply(page)).toContainText('Tell me about Kolkata');

@@ -2,12 +2,12 @@
 // 🎯 Play (phase V): the daily challenge everyone gets (en / bn / hi), today's fastest solvers and
 // this week's leaderboard. Room games live in each group room (🎮 Games under the chat).
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import FeatureShell from '@/components/FeatureShell';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useSite } from '@/lib/site';
-import { Logo, Splash } from '@/components/ui';
+import { Splash } from '@/components/ui';
 
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const LANGS = [['en', 'English'], ['bn', 'বাংলা'], ['hi', 'हिन्दी']];
@@ -99,15 +99,9 @@ function PlayPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-4 flex items-center gap-3">
-        <Link href="/"><Logo /></Link>
-        <span className="text-stone-400">/</span>
-        <h1 className="text-lg font-semibold">🎯 Play</h1>
-        <Link href="/" className="ml-auto text-sm text-lumen-700 hover:underline dark:text-lumen-300">← Back to chats</Link>
-      </div>
-      {feature('daily_challenge') ? <Daily /> : <p className="rounded-xl border border-dashed p-6 text-center text-sm text-stone-500">The daily challenge is switched off on this site.</p>}
-    </div>
+    <FeatureShell area="play">
+      {feature('daily_challenge') ? <Daily /> : <p className="empty-state">The daily challenge is switched off on this site.</p>}
+    </FeatureShell>
   );
 }
 

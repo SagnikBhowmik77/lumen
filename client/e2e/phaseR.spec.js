@@ -88,5 +88,5 @@ test('a reply’s ✉️ Gmail draft says Google is not set up yet; the palette 
   await page.getByRole('dialog', { name: 'Command palette' }).getByRole('combobox', { name: 'Command' }).fill('automations');
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/automations/);
-  await expect(page.getByRole('heading', { name: '⚙️ Automations' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Automations', level: 1 })).toBeVisible();
 });

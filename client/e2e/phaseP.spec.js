@@ -52,7 +52,7 @@ test('select chats: delete to the trash, restore from the trash page, delete for
   await expect(list).toContainText('Keep this one');
 
   await page.goto('/trash');
-  await expect(page.getByRole('heading', { name: '🗑 Trash' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Trash', level: 1 })).toBeVisible();
   await page.getByRole('button', { name: 'Restore Physics notes' }).click();
   await expect(page.getByRole('status')).toContainText('“Physics notes” is back in your chats.');
   page.once('dialog', (d) => d.accept());

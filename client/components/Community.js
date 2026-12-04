@@ -11,7 +11,7 @@ import { Button } from './ui';
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
 const select = input.replace('w-full ', '');
-const empty = 'rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700';
+const empty = 'empty-state';
 const dateOnly = (d) => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });
 const CATEGORIES = [['study', '📚 Study'], ['work', '💼 Work'], ['writing', '✍️ Writing'], ['coding', '💻 Coding'], ['fun', '🎉 Fun'], ['other', '✨ Other']];
 const catLabel = Object.fromEntries(CATEGORIES);

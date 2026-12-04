@@ -9,6 +9,7 @@ import http from 'node:http';
 process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'e2e-secret-e2e-secret-e2e-secret-0123456789';
 process.env.BCRYPT_ROUNDS = '4';
+process.env.FREE_IMAGES_URL = 'off'; // no outside picture service in tests; the needs-a-key path is what they check
 process.env.ADMIN_EMAILS = 'e2e-admin@example.com';
 process.env.LOGIN_RATE_LIMIT = '1000';
 process.env.REGISTER_RATE_LIMIT = '1000';

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui';
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
 const small = 'text-xs text-stone-500';
-const empty = 'rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700';
+const empty = 'empty-state';
 const chip = 'rounded-lg border border-stone-300 px-2 py-1 text-xs hover:border-lumen-400 dark:border-stone-700';
 const rupees = (paise) => `₹${(paise / 100).toLocaleString(numLocale())}`;
 const dateText = (d) => new Date(d).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' });

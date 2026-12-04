@@ -5,7 +5,7 @@ import { X as XClose } from 'lucide-react';
 // exam-day mode (countdown, checklist, revision sheet, breathing). ?tab=kids|stories|simple|exam.
 // In kids mode only the stories and "leave kids mode" are here.
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
+import FeatureShell from '@/components/FeatureShell';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
@@ -13,7 +13,7 @@ import { useSite } from '@/lib/site';
 import { Markdown } from '@/lib/markdown';
 import { canSpeak, speak, stopSpeaking } from '@/lib/voice';
 import { specialMode, untilText } from '@/lib/special';
-import { Button, Logo, Splash } from '@/components/ui';
+import { Button, Splash } from '@/components/ui';
 
 const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
@@ -286,21 +286,8 @@ function ModesPage() {
   const tab = tabs.some(([t]) => t === params.get('tab')) ? params.get('tab') : tabs[0][0];
   const onChanged = (r) => { setUser(r.user); setStatus(r.special); };
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-4 flex items-center gap-3">
-        <Link href="/"><Logo /></Link>
-        <span className="text-stone-400">/</span>
-        <h1 className="text-lg font-semibold">🌟 Modes</h1>
-        <Link href="/" className="ml-auto text-sm text-lumen-700 hover:underline dark:text-lumen-300">← Back to chats</Link>
-      </div>
-      <p aria-label="Current mode" className="mb-3 text-sm">Now: <b>{MODE_NAME[status.mode]}</b></p>
-      <div role="tablist" aria-label="Modes" className="mb-4 flex gap-1 overflow-x-auto border-b border-stone-200 dark:border-stone-800">
-        {tabs.map(([t, label]) => (
-          <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => router.replace(`/modes?tab=${t}`)}
-            className={`shrink-0 rounded-t-lg px-3 py-2 text-sm ${tab === t ? 'border-b-2 border-lumen-500 font-medium' : 'text-stone-500'}`}>{label}</button>
-        ))}
-      </div>
-      <div role="tabpanel">
+    <FeatureShell area="modes" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/modes?tab=${t}`)} tabsLabel="Modes"
+      actions={<p aria-label="Current mode" className="rounded-full border border-line bg-surface-2 px-3 py-1.5 text-sm text-ink-2">Now: <b className="text-ink">{MODE_NAME[status.mode]}</b></p>}>
         {tab === 'modes' && (
           <div className="grid gap-3 sm:grid-cols-3">
             {[['kids', '🧸 Kids mode', 'Child-safe answers, locked settings, bedtime stories; a parent PIN to leave.'], ['simple', '👵 Simple mode', 'Big text and buttons, tap-and-speak, replies read aloud, scam warnings.'], ['exam', '📝 Exam day', 'Countdown, checklist, revision sheet, calm breathing; chat paused during the exam.']]
@@ -315,8 +302,7 @@ function ModesPage() {
         {tab === 'stories' && <StoriesTab />}
         {tab === 'simple' && <SimpleTab status={status} onChanged={onChanged} />}
         {tab === 'exam' && <ExamTab status={status} onChanged={onChanged} setStatus={setStatus} />}
-      </div>
-    </div>
+    </FeatureShell>
   );
 }
 

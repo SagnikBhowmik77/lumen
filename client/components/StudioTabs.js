@@ -12,7 +12,7 @@ import { Button } from '@/components/ui';
 export const card = 'rounded-xl border border-line bg-surface-2 p-4';
 const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
 const select = input.replace('w-full ', '');
-const empty = 'rounded-xl border border-dashed border-stone-300 p-6 text-center text-sm text-stone-500 dark:border-stone-700';
+const empty = 'empty-state';
 const small = 'text-xs text-stone-500';
 const linkBtn = 'text-sm text-lumen-700 underline disabled:opacity-50 dark:text-lumen-300';
 const LANGS = [['en', 'English'], ['bn', 'বাংলা'], ['hi', 'हिन्दी']];

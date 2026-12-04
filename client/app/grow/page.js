@@ -2,12 +2,12 @@
 // 🚀 Grow (phase X): website chat widgets, plans (Razorpay, test mode), school plan (classes and
 // usage reports), creator personas. ?tab=widgets|plans|school|creators.
 import { Suspense, useEffect } from 'react';
-import Link from 'next/link';
+import FeatureShell from '@/components/FeatureShell';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/lib/auth';
 import { useSite } from '@/lib/site';
-import { Logo, Splash } from '@/components/ui';
+import { Splash } from '@/components/ui';
 
 const loading = () => <p className="text-sm text-stone-500">Loading…</p>;
 const WidgetsTab = dynamic(() => import('@/components/BusinessTabs').then((m) => m.WidgetsTab), { ssr: false, loading });
@@ -27,30 +27,13 @@ function GrowPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6">
-      <div className="mb-4 flex items-center gap-3">
-        <Link href="/"><Logo /></Link>
-        <span className="text-stone-400">/</span>
-        <h1 className="text-lg font-semibold">🚀 Grow</h1>
-        <Link href="/" className="ml-auto text-sm text-lumen-700 hover:underline dark:text-lumen-300">← Back to chats</Link>
-      </div>
-      {tabs.length === 0 ? <p className="rounded-xl border border-dashed p-6 text-center text-sm text-stone-500">These are switched off on this site.</p> : (
-        <>
-          <div role="tablist" aria-label="Grow" className="mb-4 flex gap-1 overflow-x-auto border-b border-stone-200 dark:border-stone-800">
-            {tabs.map(([t, label]) => (
-              <button key={t} role="tab" type="button" aria-selected={tab === t} onClick={() => router.replace(`/grow?tab=${t}`)}
-                className={`shrink-0 rounded-t-lg px-3 py-2 text-sm ${tab === t ? 'border-b-2 border-lumen-500 font-medium' : 'text-stone-500'}`}>{label}</button>
-            ))}
-          </div>
-          <div role="tabpanel">
-            {tab === 'widgets' && <WidgetsTab />}
-            {tab === 'plans' && <PlansTab />}
-            {tab === 'school' && <SchoolTab />}
-            {tab === 'creators' && <CreatorsTab />}
-          </div>
-        </>
-      )}
-    </div>
+    <FeatureShell area="grow" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/grow?tab=${t}`)} tabsLabel="Grow"
+      off={<p className="empty-state">These are switched off on this site.</p>}>
+      {tab === 'widgets' && <WidgetsTab />}
+      {tab === 'plans' && <PlansTab />}
+      {tab === 'school' && <SchoolTab />}
+      {tab === 'creators' && <CreatorsTab />}
+    </FeatureShell>
   );
 }
 
