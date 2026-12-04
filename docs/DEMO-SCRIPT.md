@@ -148,7 +148,7 @@ chat has its first message, so send any message first. On a narrow window the ro
 
 | # | Tab | What to do | What you should see |
 |---|---|---|---|
-| 9.1 ⭐ | 📝 Exam day | Pick a board (WBBSE / CBSE / JEE), `Explain Ohm's law for 5 marks` | Board-style answer, mark-wise length |
+| 9.1 ⭐ | 📝 Exam day | Exam `GRE`, **Starts at** a date within the next 7 days, **Leave home at** before it, topics `percentages, ratios, probability` → **Start exam-day mode** | Countdown, checklist, a one-page revision sheet, reminders; chat pauses during the exam (switch it off afterwards). An exam more than 7 days away is refused on purpose |
 | 9.2 | 🧸 Kids | Set a parent PIN → ask for a bedtime story | Safe content; stories |
 | 9.3 | 👵 Simple | Turn it on | Big text, voice first |
 | 9.4 | 🌙 Stories | Start a story → pick one of 3 choices | Story builder |
