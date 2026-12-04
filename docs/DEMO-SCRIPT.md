@@ -95,9 +95,9 @@ chat has its first message, so send any message first. On a narrow window the ro
 | # | Where | What to do | What you should see |
 |---|---|---|---|
 | 5.1 | Header, first item: the dropdown showing **💬 General** (Category) | Change it to **📚 Study** | The chat moves category; filter by it in the sidebar |
-| 5.2 ⭐ | Header, the dropdown saying **No persona** (after the first message) | Pick **📚 Study Tutor** →  | Hints, not the answer |
-| 5.3 | Header, ⚔️ crossed swords (**Persona duel**) | Pick two personas →  | Side-by-side answers |
-| 5.4 | Header, 🎭 theatre masks (**Devil's advocate**; turns red when on) |  | Argues the other side |
+| 5.2 ⭐ | Header, the dropdown saying **No persona** (after the first message) | Pick **📚 Study Tutor** → `Solve 2x + 3 = 11` | Hints, not the answer |
+| 5.3 | Header, ⚔️ crossed swords (**Persona duel**) | Pick two personas → `Should students use phones in class?` | Side-by-side answers |
+| 5.4 | Header, 🎭 theatre masks (**Devil's advocate**; turns red when on) | Click it, then send `Homework should be banned` | Argues the other side |
 | 5.5 | **Sidebar**, 👻 ghost icon next to **New chat** (**New temporary chat**) | Chat, then open another chat | The temporary chat is deleted, not kept |
 | 5.6 | Header, far right: **⋯** (**Chat options**) | **Export as Markdown**, **Export as text**, **Save as PDF** | Downloads |
 | 5.7 | **⋯** → **Share link…** | Open the link in Incognito | A read-only snapshot with an "AI-generated" watermark |
