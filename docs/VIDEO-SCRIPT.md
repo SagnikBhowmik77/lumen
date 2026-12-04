@@ -40,7 +40,8 @@ Spoken at a normal pace, the script runs about **9 minutes**.
    - A chat with a table: ask `Make a table of 3 major rivers of India with their lengths`.
    - A chat with code: ask `Write a Python function to reverse a string`, then press **Run** on the code block once.
    - A chat with a diagram: ask `Draw a flowchart of photosynthesis`.
-   - A PDF chat: drop any class-notes PDF into a new chat and ask one question about it.
+   - A PDF chat: attach [`docs/demo/class10-physics-notes.pdf`](demo/class10-physics-notes.pdf) to a new chat, wait
+     until it shows as ready, then ask `What are the main points of chapter 1?`.
    - Flashcards: on one of those chats, open the chat menu (**⋯**) → **Make flashcards**.
    - A group room called *Physics study group* with a second account (sign it up in an Incognito window), with a few
      messages and one `@Lumen` question.

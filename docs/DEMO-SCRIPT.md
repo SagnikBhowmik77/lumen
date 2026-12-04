@@ -17,8 +17,11 @@ you should see**. All example inputs are made up; use them as they are or change
    days, or add a free Gemini key of your own in **Settings → AI key** (from https://aistudio.google.com).
 3. **Two accounts** for the group-room parts: yours, plus one in a Chrome Incognito window signed up as
    `sagnik.kvtg+friend@gmail.com` (Gmail delivers `+` addresses to your normal inbox).
-4. **Files to have ready:** a short class-notes PDF (2–5 pages), a photo of a shop receipt, a photo of a handwritten
-   maths solution, and any photo of a form (an old exam form or a bank form, with personal details covered).
+4. **Files to have ready:** the sample notes PDF in this repo,
+   [`docs/demo/class10-physics-notes.pdf`](demo/class10-physics-notes.pdf) (3 pages: light, the human eye,
+   electricity), a photo of a shop receipt, a photo of a handwritten maths solution, and any photo of a form (an old
+   exam form or a bank form, with personal details covered). In this guide, "drop a file" means attaching the real
+   file to the chat; the text in the table is what you type after it.
 
 ---
 
@@ -61,7 +64,7 @@ you should see**. All example inputs are made up; use them as they are or change
 | # | Where | What to do | What you should see |
 |---|---|---|---|
 | 3.1 ⭐ | Message box → **Add images** | The receipt photo + `What is the total and the GST?` | Reads the receipt |
-| 3.2 ⭐ | Drag the PDF onto the chat | `What are the main points of chapter 1?` | An answer with **page numbers**; the file shows in the documents bar |
+| 3.2 ⭐ | New chat → drag [`demo/class10-physics-notes.pdf`](demo/class10-physics-notes.pdf) onto the chat (or **Add a file** under the message box) and wait until it shows as ready; **then** type the question | `What are the main points of chapter 1?` · then `What is the lens formula and which page is it on?` | Answers from the notes with **page numbers** (Chapter 1 is on pages 1–2); the file shows in the documents bar |
 | 3.3 | Message box | Paste a news article URL + `Summarise this in 3 points` | Reads the page; a source chip |
 | 3.4 | Message box | Paste a YouTube lecture link + `Summarise this video` | Uses the transcript |
 | 3.5 | **Search the web** | `Who won the last IPL final?` | Source chips (falls back to Wikipedia on the free key) |
