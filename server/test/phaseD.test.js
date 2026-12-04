@@ -49,7 +49,8 @@ test('weather card: when Open-Meteo is rate-limited (429), wttr.in answers inste
     urls.push(url);
     if (url.includes('open-meteo.com')) return jsonResponse(429, { reason: 'Too many requests' });
     return jsonResponse(200, {
-      current_condition: [{ temp_C: '21', FeelsLikeC: '21', humidity: '73', windspeedKmph: '7', localObsDateTime: '2026-12-04 07:51 PM', weatherDesc: [{ value: 'Smoky haze' }] }],
+      // The real j1 shape (checked live 2026-12-04): observation_time in UTC, no local date-time.
+      current_condition: [{ temp_C: '21', FeelsLikeC: '21', humidity: '73', windspeedKmph: '7', observation_time: '02:21 PM', weatherDesc: [{ value: 'Smoky haze' }] }],
       nearest_area: [{ areaName: [{ value: 'Calcutta' }], region: [{ value: 'West Bengal' }], country: [{ value: 'India' }] }],
       weather: [
         { date: '2026-12-04', maxtempC: '27', mintempC: '17', hourly: [{ chanceofrain: '0', weatherDesc: [{ value: 'Sunny' }] }] },
@@ -61,6 +62,7 @@ test('weather card: when Open-Meteo is rate-limited (429), wttr.in answers inste
   assert.equal(res.status, 200, JSON.stringify(res.body));
   assert.equal(res.body.source.name, 'wttr.in');
   assert.equal(res.body.place, 'Calcutta, West Bengal, India');
+  assert.equal(res.body.time, '2026-12-04 02:21 PM UTC');
   assert.deepEqual([res.body.current.temperature, res.body.current.humidity, res.body.current.summary], [21, 73, '🌫️ Smoky haze']);
   assert.deepEqual(res.body.days.map((d) => [d.summary, d.max, d.rainChance]), [['☀️ Sunny', 27, 0], ['🌧️ Patchy rain nearby', 26, 40]]);
   assert.match(urls.at(-1), /^https:\/\/wttr\.in\/Kolkata\?format=j1$/);

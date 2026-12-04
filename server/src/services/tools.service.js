@@ -96,7 +96,8 @@ async function wttr(name) {
   const value = (list) => list?.[0]?.value;
   return {
     place: [value(area.areaName), value(area.region), value(area.country)].filter(Boolean).join(', '),
-    time: now.localObsDateTime ?? null,
+    // wttr.in's j1 format has only the observation time in UTC ("02:21 PM"), with the date of day 1.
+    time: now.observation_time ? `${w.weather[0]?.date ?? ''} ${now.observation_time} UTC`.trim() : null,
     current: {
       temperature: Number(now.temp_C), feelsLike: Number(now.FeelsLikeC), humidity: Number(now.humidity),
       wind: Number(now.windspeedKmph), summary: fromWords(value(now.weatherDesc)),

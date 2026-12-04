@@ -2,7 +2,7 @@
 import { dateLocale, numLocale } from '@/lib/format';
 // Small tools the AI can put in a reply (a ```widget block): calculators that run in the browser,
 // a shared poll, and live data cards filled by the server from real sources (never by the AI).
-import { useEffect, useRef, useState } from 'react';
+import { Component, useEffect, useRef, useState } from 'react';
 import { api } from '@/lib/api';
 import { getSocket } from '@/lib/socket';
 import { Recipe } from './ModeTools';
@@ -204,7 +204,7 @@ function Weather({ spec }) {
     <div className={card} aria-label="Weather">
       {error ? <Failed error={error} /> : !data ? <p className="animate-pulse text-stone-500">Getting the weather for {spec.city}…</p> : (
         <>
-          <div className="flex items-baseline justify-between"><strong>{data.place}</strong><span className="text-xs text-stone-500">{data.time.replace('T', ' ')}</span></div>
+          <div className="flex items-baseline justify-between"><strong>{data.place}</strong><span className="text-xs text-stone-500">{data.time ? String(data.time).replace('T', ' ') : ''}</span></div>
           <div className="mt-1 flex items-center gap-4">
             <span className="text-3xl font-semibold tabular-nums">{Math.round(data.current.temperature)}°C</span>
             <span>{data.current.summary}<br /><span className="text-xs text-stone-500">Feels {Math.round(data.current.feelsLike)}° · humidity {data.current.humidity}% · wind {fmt(data.current.wind, 0)} km/h</span></span>
@@ -271,7 +271,23 @@ function Cricket() {
   );
 }
 
-export default function Widget({ spec, chatId, messageId, index }) {
+// One broken card (unexpected data from a live service, say) shows a note in its place instead of
+// taking the whole page down with it.
+class CardBoundary extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(err) { console.error('Card failed to show:', err); }
+  render() {
+    if (this.state.failed) return <div className={card}><p className="text-stone-500">This card couldn&apos;t be shown. The rest of the reply is fine.</p></div>;
+    return this.props.children;
+  }
+}
+
+export default function Widget(props) {
+  return <CardBoundary key={JSON.stringify(props.spec ?? null)}><WidgetBody {...props} /></CardBoundary>;
+}
+
+function WidgetBody({ spec, chatId, messageId, index }) {
   if (!spec || typeof spec !== 'object') return null;
   switch (spec.type) {
     case 'unit-converter': return <UnitConverter spec={spec} />;
