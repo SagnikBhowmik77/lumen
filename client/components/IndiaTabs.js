@@ -443,7 +443,7 @@ export function FarmerTab() {
     <div aria-label="Farmer mode" className="space-y-3">
       {msg && <p role="status" className="text-sm">{msg}</p>}
       <form onSubmit={getWeather} className={`${card} space-y-2`}>
-        <h2 className="font-semibold">🌦 7-day farm weather</h2>
+        <h2 className="font-semibold">🌦 {weather ? `${weather.days.length}-day` : '7-day'} farm weather</h2>
         <div className="flex gap-2">
           <input aria-label="Village or town" required minLength={2} maxLength={80} value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Your village or town, e.g. Bardhaman" className={`${input} min-w-0 flex-1`} />
           <Button type="submit" disabled={busy === 'weather'}>{busy === 'weather' ? '…' : 'Show'}</Button>

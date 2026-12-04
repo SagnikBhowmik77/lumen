@@ -309,9 +309,42 @@ export function farmAdvice(day) {
   return tips;
 }
 
+// Open-Meteo first (7 days); when it refuses or is down, wttr.in (free, no key, 3 days). Render's
+// free servers share outgoing addresses, so Open-Meteo answers 429 there at times (seen 2026-12-04).
 export async function farmWeather(place) {
   const name = clip(place, 80);
   return cached(`farm:${name.toLowerCase()}`, 30 * 60_000, async () => {
+    try {
+      return await farmOpenMeteo(name);
+    } catch (err) {
+      if (err.code !== 'service_unavailable') throw err;
+      try { return await farmWttr(name); } catch (second) { throw second.code === 'place_not_found' ? second : err; }
+    }
+  });
+}
+
+async function farmWttr(name) {
+  const w = await getJson(`https://wttr.in/${encodeURIComponent(`${name},India`)}?format=j1`, 'The weather service');
+  const area = w?.nearest_area?.[0];
+  const value = (list) => list?.[0]?.value;
+  if (!area || !Array.isArray(w.weather) || !w.weather.length || value(area.country) !== 'India') throw new HttpError(404, 'place_not_found', `No place called "${name}" was found in India`);
+  const num = (v) => Number(v) || 0;
+  const days = w.weather.map((d) => {
+    const h = Array.isArray(d.hourly) ? d.hourly : [];
+    const x = {
+      day: d.date, max: num(d.maxtempC), min: num(d.mintempC),
+      rain: Math.round(h.reduce((s, r) => s + num(r.precipMM), 0) * 10) / 10,
+      rainChance: h.length ? Math.max(...h.map((r) => num(r.chanceofrain))) : null,
+      wind: h.length ? Math.max(...h.map((r) => num(r.windspeedKmph))) : 0,
+      humidity: h.length ? Math.round(h.reduce((s, r) => s + num(r.humidity), 0) / h.length) : null,
+    };
+    return { ...x, advice: farmAdvice(x) };
+  });
+  return { place: [value(area.areaName), value(area.region)].filter(Boolean).join(', '), days, source: { name: 'wttr.in', url: 'https://wttr.in/' } };
+}
+
+async function farmOpenMeteo(name) {
+  {
     const geo = await getJson(`https://geocoding-api.open-meteo.com/v1/search?${new URLSearchParams({ name, count: '1', language: 'en', format: 'json', countryCode: 'IN' })}`, 'The weather service');
     const p = geo?.results?.[0];
     if (!p) throw new HttpError(404, 'place_not_found', `No place called "${name}" was found in India`);
@@ -325,7 +358,7 @@ export async function farmWeather(place) {
       return { ...x, advice: farmAdvice(x) };
     });
     return { place: [p.name, p.admin2, p.admin1].filter(Boolean).join(', '), days, source: { name: 'Open-Meteo', url: 'https://open-meteo.com/' } };
-  });
+  }
 }
 
 const MANDI = 'https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070';

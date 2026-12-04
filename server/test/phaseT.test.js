@@ -219,6 +219,43 @@ test('farmer: a 7-day forecast with spraying advice; mandi prices only with a da
   assert.ok(!JSON.stringify(m).includes('test-data-gov-key'), 'the key is never sent back');
 });
 
+test('farmer: when Open-Meteo answers 429, the forecast comes from wttr.in instead', async () => {
+  const me = await signUp();
+  const urls = [];
+  __setIndiaFetch(async (url) => {
+    urls.push(url);
+    if (url.includes('open-meteo.com')) return jsonResponse(429, { reason: 'Too many requests' });
+    if (url.includes('Atlantis')) return jsonResponse(200, { nearest_area: [{ areaName: [{ value: 'Atlantic City' }], country: [{ value: 'United States of America' }] }], weather: [{ date: '2026-12-04', hourly: [] }] });
+    // The real j1 shape (checked live 2026-12-04): strings, 8 three-hourly rows a day.
+    const hour = (rain, mm, wind, hum) => ({ chanceofrain: String(rain), precipMM: String(mm), windspeedKmph: String(wind), humidity: String(hum) });
+    return jsonResponse(200, {
+      nearest_area: [{ areaName: [{ value: 'Mainaguri' }], region: [{ value: 'West Bengal' }], country: [{ value: 'India' }] }],
+      weather: [
+        { date: '2026-12-04', maxtempC: '26', mintempC: '14', hourly: [hour(0, '0.0', 3, 70), hour(10, '0.0', 6, 80)] },
+        { date: '2026-12-05', maxtempC: '25', mintempC: '13', hourly: [hour(70, '2.5', 8, 85), hour(85, '3.1', 12, 95)] },
+        { date: '2026-12-06', maxtempC: '27', mintempC: '7', hourly: [hour(0, '0.0', 22, 50)] },
+      ],
+    });
+  });
+  const res = await t.api('GET', '/api/india/farmer/weather?place=Jalpaiguri', { token: me.token });
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  const w = res.body;
+  assert.equal(w.source.name, 'wttr.in');
+  assert.equal(w.place, 'Mainaguri, West Bengal');
+  assert.match(urls.at(-1), /^https:\/\/wttr\.in\/Jalpaiguri%2CIndia\?format=j1$/);
+  assert.deepEqual(w.days.map((d) => [d.day, d.min, d.max, d.rain, d.rainChance, d.wind, d.humidity]), [
+    ['2026-12-04', 14, 26, 0, 10, 6, 75], ['2026-12-05', 13, 25, 5.6, 85, 12, 90], ['2026-12-06', 7, 27, 0, 0, 22, 50]]);
+  assert.deepEqual(w.days[0].advice, ['Calm and dry: a good day for spraying and field work.']);
+  assert.match(w.days[1].advice[0], /^Rain likely/);
+  assert.deepEqual(w.days[2].advice, ['Windy: do not spray (it drifts).', 'Cold night: protect the nursery and young plants from frost.']);
+  // A place wttr.in finds outside India is "not found", as before.
+  assert.equal((await t.api('GET', '/api/india/farmer/weather?place=Atlantis', { token: me.token })).body.error.code, 'place_not_found');
+  // Both down: the first service's error, as before.
+  __setIndiaFetch(async (url) => jsonResponse(url.includes('open-meteo.com') ? 429 : 503, {}));
+  const down = await t.api('GET', '/api/india/farmer/weather?place=Siliguri', { token: me.token });
+  assert.match(down.body.error.message, /answered 429/);
+});
+
 test('low-data mode: short answers when on; JSON is gzipped for browsers that accept it', async () => {
   const me = await signUp();
   assert.equal((await t.api('PATCH', '/api/me/settings', { token: me.token, body: { lowData: 'on' } })).body.user.settings.lowData, 'on');
