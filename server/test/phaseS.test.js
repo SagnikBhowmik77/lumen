@@ -49,6 +49,7 @@ function fakeMedia(handlers) {
     calls.push(call);
     const model = /models\/([^:]+):generateContent/.exec(u)?.[1];
     if (u.endsWith('/v1alpha/auth_tokens')) return handlers.token(call);
+    if (u.startsWith(config.ai.media.freeImagesUrl + '/') && handlers.free) return handlers.free(call);
     if (model) return handlers.generate(model, call);
     if (u.includes('/upload/v1beta/files')) return new Response('{}', { status: 200, headers: { 'x-goog-upload-url': 'https://upload.example/session-1' } });
     if (u === 'https://upload.example/session-1') return jsonResponse(200, { file: { name: 'files/abc', uri: 'https://generativelanguage.example/files/abc', state: 'ACTIVE', mimeType: 'video/mp4' } });
@@ -225,12 +226,40 @@ test('video: when every model is briefly "not responding", it waits and tries on
   }
 });
 
-test('pictures: refused on the shared free key; made and edited with the person\'s own key', async () => {
+test('pictures: free from Pollinations without a key (no editing); refused when that is off; made and edited with the person\'s own key', async () => {
   const me = await signUp();
+  const JPEG = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(60, 3)]);
+  const free = fakeMedia({ free: () => new Response(JPEG, { status: 200, headers: { 'content-type': 'image/jpeg' } }), generate: () => assert.fail('the shared Gemini key is not used for pictures') });
+  const st = (await t.api('GET', '/api/studio/status', { token: me.token })).body;
+  assert.deepEqual([st.imagesAvailable, st.imagesSource], [true, 'free']);
+  const made0 = await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a cartoon tea stall in Darjeeling' } });
+  assert.equal(made0.status, 201, JSON.stringify(made0.body));
+  const asked = new URL(free[0].url);
+  assert.equal(decodeURIComponent(asked.pathname.split('/').pop()), 'a cartoon tea stall in Darjeeling');
+  assert.equal(asked.searchParams.get('nologo'), 'true');
+  assert.ok(!free[0].headers['x-goog-api-key'], 'no key goes to Pollinations');
+  const img0 = await fetch(t.base + made0.body.image.url);
+  assert.equal(img0.headers.get('content-type'), 'image/jpeg');
+  // Editing needs Gemini: an honest message, nothing sent anywhere.
+  const before = free.length;
+  const edit0 = await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'make it night', editIds: [made0.body.image.uploadId] } });
+  assert.deepEqual([edit0.status, edit0.body.error.code], [403, 'needs_own_key']);
+  assert.equal(free.length, before);
+  // Pollinations down: the AI-unavailable message.
+  fakeMedia({ free: () => new Response('busy', { status: 502, headers: { 'content-type': 'text/plain' } }) });
+  assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a red bus' } })).body.error.code, 'ai_unavailable');
+  await GeneratedImage.deleteMany({ user: me.id });
+
+  // With free pictures turned off (FREE_IMAGES_URL=off), the old behaviour: own key needed.
+  const url = config.ai.media.freeImagesUrl;
+  config.ai.media.freeImagesUrl = '';
+  try {
+    const calls = fakeMedia({ generate: () => parts({ text: 'Here you go' }, { inlineData: { mimeType: 'image/png', data: PNG.toString('base64') } }) });
+    assert.equal((await t.api('GET', '/api/studio/status', { token: me.token })).body.imagesAvailable, false);
+    assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a yellow taxi' } })).body.error.code, 'needs_own_key');
+    assert.equal(calls.length, 0, 'nothing sent to Google');
+  } finally { config.ai.media.freeImagesUrl = url; }
   const calls = fakeMedia({ generate: () => parts({ text: 'Here you go' }, { inlineData: { mimeType: 'image/png', data: PNG.toString('base64') } }) });
-  assert.equal((await t.api('GET', '/api/studio/status', { token: me.token })).body.imagesAvailable, false);
-  assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a yellow taxi' } })).body.error.code, 'needs_own_key');
-  assert.equal(calls.length, 0, 'nothing sent to Google');
 
   await User.updateOne({ _id: me.id }, { $set: { aiKey: { cipher: encryptKey('own-key-abcd'), last4: 'abcd', addedAt: new Date() } } });
   assert.equal((await t.api('GET', '/api/studio/status', { token: me.token })).body.imagesAvailable, true);

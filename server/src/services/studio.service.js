@@ -65,11 +65,14 @@ export async function studioStatus(user) {
   const since = dayStart();
   const count = (M) => M.countDocuments({ user: user._id, createdAt: { $gte: since } });
   const [live, recordings, podcasts, videos, images] = await Promise.all([LiveSession, Recording, Podcast, VideoSummary, GeneratedImage].map(count));
+  const gemini = studio().imagesOnSharedKey || Boolean(await ownKeyFor(user));
   return {
     usedToday: { live, recordings, podcasts, videos, images },
     perDay: studio().perDay,
     liveMinutes: studio().liveMinutes,
-    imagesAvailable: studio().imagesOnSharedKey || Boolean(await ownKeyFor(user)),
+    imagesAvailable: gemini || gm.freeImagesOn(),
+    // 'gemini' makes and edits; 'free' (Pollinations, no key) only makes new pictures.
+    imagesSource: gemini ? 'gemini' : gm.freeImagesOn() ? 'free' : null,
     limits: { recordingMb: Math.round(studio().maxRecordingBytes / 1048576), videoMb: Math.round(studio().maxVideoBytes / 1048576) },
   };
 }
@@ -311,7 +314,8 @@ export async function videoToChat(user, id) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Pictures: make or edit (own Gemini key only, unless IMAGES_ON_SHARED_KEY)
+// Pictures: make or edit with an own Gemini key (or IMAGES_ON_SHARED_KEY); without one, make new
+// pictures through Pollinations (free, no key)
 
 const serializeImage = (g) => ({ id: String(g._id), prompt: g.prompt, note: g.note, url: signedUrl(g.upload), uploadId: String(g.upload), edited: g.edited.map(String), createdAt: g.createdAt });
 

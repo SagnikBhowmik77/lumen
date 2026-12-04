@@ -512,7 +512,7 @@ export function VideoTab({ status, refresh, open }) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Pictures (own key)
+// Pictures (own Gemini key: make and edit; otherwise free Pollinations: make only)
 
 export function PicturesTab({ status, refresh }) {
   const [list, setList] = useState(null);
@@ -521,6 +521,7 @@ export function PicturesTab({ status, refresh }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const available = status?.imagesAvailable;
+  const free = status?.imagesSource === 'free'; // Pollinations: new pictures only, no editing
   useEffect(() => { if (available) api('/api/studio/images').then((r) => setList(r.images)).catch((e) => setMsg(e.message)); }, [available]);
 
   async function make(e) {
@@ -556,7 +557,9 @@ export function PicturesTab({ status, refresh }) {
           <Button type="submit" disabled={busy}>{busy ? 'Making…' : editing.length ? 'Edit' : 'Make'}</Button>
           {editing.length > 0 && <button type="button" className={linkBtn} onClick={() => setEditing([])}>Start fresh instead</button>}
         </div>
-        <p className={small}>Uses your own Gemini key. Tick pictures below to edit or combine them.</p>
+        <p className={small}>{free
+          ? <>Made free by <a className="underline" href="https://pollinations.ai/" target="_blank" rel="noopener noreferrer">Pollinations</a> (only your description is sent). To edit or combine pictures, <Link href="/?settings=aikey" className="underline">add your own Gemini key</Link>.</>
+          : 'Uses your own Gemini key. Tick pictures below to edit or combine them.'}</p>
         <UsageNote status={status} what="images" label="pictures" />
       </form>
       {msg && <p role="status" className="text-sm">{msg}</p>}
@@ -567,8 +570,8 @@ export function PicturesTab({ status, refresh }) {
               <img src={imageUrl(g.url)} alt={g.prompt} className="aspect-square w-full rounded-lg object-cover" />
               <p className="line-clamp-2 text-xs">{g.prompt}</p>
               <div className="flex items-center gap-2 text-xs">
-                <label className="flex items-center gap-1"><input type="checkbox" checked={editing.includes(g.uploadId)} disabled={!editing.includes(g.uploadId) && editing.length >= 3}
-                  onChange={(e) => setEditing((cur) => (e.target.checked ? [...cur, g.uploadId] : cur.filter((x) => x !== g.uploadId)))} aria-label={`Edit ${g.prompt}`} />Edit</label>
+                {!free && <label className="flex items-center gap-1"><input type="checkbox" checked={editing.includes(g.uploadId)} disabled={!editing.includes(g.uploadId) && editing.length >= 3}
+                  onChange={(e) => setEditing((cur) => (e.target.checked ? [...cur, g.uploadId] : cur.filter((x) => x !== g.uploadId)))} aria-label={`Edit ${g.prompt}`} />Edit</label>}
                 <a className="underline" href={imageUrl(g.url)} download>Save</a>
                 <button type="button" className="ml-auto text-red-600 underline" onClick={() => remove(g.id)} aria-label={`Delete ${g.prompt}`}>Delete</button>
               </div>

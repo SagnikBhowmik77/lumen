@@ -220,7 +220,29 @@ export async function watchVideo(user, { youtubeUrl, buffer, mime, name, prompt 
 // ---------------------------------------------------------------------------------------------
 // Pictures (own key only, unless IMAGES_ON_SHARED_KEY): a prompt, optionally with pictures to edit.
 
+// Without a Gemini key that can make pictures, new pictures come from Pollinations instead (free,
+// no key; checked live 2026-12-05: a 512×512 JPEG in about 9 s). Only the prompt is sent. It cannot
+// edit pictures, so editing still needs the person's own Gemini key.
+export const freeImagesOn = () => Boolean(media().freeImagesUrl);
+
+async function freeImage(prompt) {
+  const url = `${media().freeImagesUrl}/${encodeURIComponent(prompt.slice(0, 900))}?${new URLSearchParams({ width: '1024', height: '1024', nologo: 'true', safe: 'true', seed: String(Math.floor(Math.random() * 1e9)) })}`;
+  let res;
+  try {
+    res = await fetcher(url, { headers: { accept: 'image/*' }, signal: AbortSignal.timeout(media().freeImagesTimeoutMs) });
+  } catch (err) {
+    throw new AiError(err.name === 'TimeoutError' ? 'ai_timeout' : 'ai_unavailable', { detail: `pollinations: ${err.message}` });
+  }
+  const mime = (res.headers.get('content-type') ?? '').split(';')[0].trim();
+  if (!res.ok || !/^image\//.test(mime)) throw new AiError('ai_unavailable', { detail: `pollinations answered ${res.status} ${mime}` });
+  return { mime, data: Buffer.from(await res.arrayBuffer()), note: '', model: 'pollinations' };
+}
+
 export async function makeImage(user, { prompt, images = [] }) {
+  if (!media().imagesOnSharedKey && freeImagesOn() && !(await ownKeyFor(user))) {
+    if (images.length) throw new HttpError(403, 'needs_own_key', 'Editing pictures needs your own Gemini key (Settings → AI key, with billing on in Google AI Studio). Making new pictures works without one.');
+    return freeImage(prompt);
+  }
   const key = await keyFor(user, { ownOnly: !media().imagesOnSharedKey });
   const r = await generate(media().image, {
     contents: [{ parts: [...images.map((i) => ({ inlineData: { mimeType: i.mime, data: i.data.toString('base64') } })), { text: prompt }] }],

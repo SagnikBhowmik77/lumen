@@ -205,6 +205,9 @@ export const config = {
       // "limit: 0" on the free tier: pictures need a person's own key unless this server's key is paid.
       image: list(process.env.GEMINI_IMAGE_MODELS, 'gemini-3.1-flash-image,gemini-2.5-flash-image'),
       imagesOnSharedKey: process.env.IMAGES_ON_SHARED_KEY === 'true',
+      // Without such a key, new pictures come from Pollinations (free, no key). FREE_IMAGES_URL=off turns it off.
+      freeImagesUrl: (process.env.FREE_IMAGES_URL ?? 'https://image.pollinations.ai/prompt') === 'off' ? '' : (process.env.FREE_IMAGES_URL || 'https://image.pollinations.ai/prompt').replace(/\/+$/, ''),
+      freeImagesTimeoutMs: numberOr(process.env.FREE_IMAGES_TIMEOUT_MS, 90_000),
       live: process.env.GEMINI_LIVE_MODEL || 'gemini-3.8-live',
       liveMinutes: numberOr(process.env.LIVE_MINUTES, 10),
       ttsLinesPerRequest: numberOr(process.env.TTS_LINES_PER_REQUEST, 12),
