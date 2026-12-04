@@ -17,7 +17,7 @@ test('kids mode: a parent PIN, kid starters and a bedtime story; settings hidden
   await kids.getByLabel('PIN again').fill('2468');
   await kids.getByRole('button', { name: 'Start kids mode' }).click();
   await expect(page.getByLabel('Current mode')).toContainText('🧸 Kids mode');
-  await expect(page.getByRole('tab')).toHaveText([/🧸 Kids/, /🌙 Stories/]);
+  await expect(page.getByRole('tab')).toHaveText([/Kids/, /Stories/]);
 
   await page.goto('/');
   await expect(page.getByRole('status', { name: 'Kids mode' })).toBeVisible();

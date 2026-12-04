@@ -27,7 +27,7 @@ function GrowPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="grow" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/grow?tab=${t}`)} tabsLabel="Grow"
+    <FeatureShell area="grow" tool="all" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/grow?tab=${t}`)} tabsLabel="Grow"
       off={<p className="empty-state">These are switched off on this site.</p>}>
       {tab === 'widgets' && <WidgetsTab />}
       {tab === 'plans' && <PlansTab />}
