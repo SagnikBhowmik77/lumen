@@ -89,16 +89,19 @@ you should see**. All example inputs are made up; use them as they are or change
 
 ## Part 5: The chat header and the chat menu
 
+The header controls are small icons; hover over one to see its name. The persona menu, 🎭 and **⋯** appear once the
+chat has its first message, so send any message first. On a narrow window the row of icons scrolls sideways.
+
 | # | Where | What to do | What you should see |
 |---|---|---|---|
-| 5.1 | Header → **Category** | Move a chat to **Study** | Categories; filter in the sidebar |
-| 5.2 ⭐ | Header → **Persona for this chat** | Pick **📚 Study Tutor** → `Solve 2x + 3 = 11` | Hints, not the answer |
-| 5.3 | Header → **Persona duel** | Two personas → `Should students use phones in class?` | Side-by-side answers |
-| 5.4 | Header → **Devil** (devil's advocate) | `Homework should be banned` | Argues the other side |
-| 5.5 | Header → **Temporary** | Chat, then leave | A chat that isn't kept |
-| 5.6 | **⋯ Chat options** | **Export as Markdown**, **Export as text**, **Save as PDF** | Downloads |
+| 5.1 | Header, first item: the dropdown showing **💬 General** (Category) | Change it to **📚 Study** | The chat moves category; filter by it in the sidebar |
+| 5.2 ⭐ | Header, the dropdown saying **No persona** (after the first message) | Pick **📚 Study Tutor** →  | Hints, not the answer |
+| 5.3 | Header, ⚔️ crossed swords (**Persona duel**) | Pick two personas →  | Side-by-side answers |
+| 5.4 | Header, 🎭 theatre masks (**Devil's advocate**; turns red when on) |  | Argues the other side |
+| 5.5 | **Sidebar**, 👻 ghost icon next to **New chat** (**New temporary chat**) | Chat, then open another chat | The temporary chat is deleted, not kept |
+| 5.6 | Header, far right: **⋯** (**Chat options**) | **Export as Markdown**, **Export as text**, **Save as PDF** | Downloads |
 | 5.7 | **⋯** → **Share link…** | Open the link in Incognito | A read-only snapshot with an "AI-generated" watermark |
-| 5.8 ⭐ | **⋯** → **Make notes & to-dos**, **Make flashcards**, **Quiz me on this chat** | Opens Learn with the new item |
+| 5.8 ⭐ | **⋯** → **Make notes & to-dos**, **Make flashcards**, **Quiz me on this chat** | Pick one | Opens Learn with the new item |
 
 ## Part 6: Learn (`/learn`)
 
