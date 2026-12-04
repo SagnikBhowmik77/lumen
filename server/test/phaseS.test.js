@@ -198,6 +198,33 @@ test('video: YouTube links normalised, chapters in seconds, an uploaded file goe
   assert.ok(filed.some((c) => c.method === 'DELETE' && c.url.endsWith('/v1beta/files/abc')), 'the uploaded copy is deleted');
 });
 
+test('video: when every model is briefly "not responding", it waits and tries once more; quota is not retried', async () => {
+  const me = await signUp();
+  const before = config.ai.media.retryMs;
+  config.ai.media.retryMs = 10;
+  try {
+    let round = 0;
+    const calls = fakeMedia({ generate: () => (++round <= config.ai.media.video.length
+      ? jsonResponse(503, { error: { message: 'The model is overloaded' } })
+      : parts({ text: JSON.stringify({ title: 'GRE Quant in 1 hour', summary: '- Arithmetic, algebra, data', chapters: [{ at: '2:30', title: 'Test format' }] }) })) });
+    const r = await t.api('POST', '/api/studio/videos', { token: me.token, body: { url: 'https://www.youtube.com/watch?v=2x4e0YlwjxU', language: 'en' } });
+    await flushBackground();
+    const v = (await t.api('GET', `/api/studio/videos/${r.body.video.id}`, { token: me.token })).body.video;
+    assert.equal(v.status, 'done', v.error);
+    assert.equal(v.title, 'GRE Quant in 1 hour');
+    assert.equal(calls.filter((c) => c.url.includes(':generateContent')).length, config.ai.media.video.length + 1);
+
+    // Out of quota everywhere: no second round, and an honest message.
+    const quota = fakeMedia({ generate: () => jsonResponse(429, { error: { code: 429, status: 'RESOURCE_EXHAUSTED', message: 'Quota exceeded for metric: generate_content_free_tier_requests, limit: 20' } }) });
+    const q = await t.api('POST', '/api/studio/videos', { token: me.token, body: { url: 'https://youtu.be/jNQXAC9IVRw', language: 'en' } });
+    await flushBackground();
+    assert.equal((await t.api('GET', `/api/studio/videos/${q.body.video.id}`, { token: me.token })).body.video.status, 'failed');
+    assert.equal(quota.filter((c) => c.url.includes(':generateContent')).length, config.ai.media.video.length);
+  } finally {
+    config.ai.media.retryMs = before;
+  }
+});
+
 test('pictures: refused on the shared free key; made and edited with the person\'s own key', async () => {
   const me = await signUp();
   const calls = fakeMedia({ generate: () => parts({ text: 'Here you go' }, { inlineData: { mimeType: 'image/png', data: PNG.toString('base64') } }) });

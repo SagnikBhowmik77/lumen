@@ -209,6 +209,8 @@ export const config = {
       liveMinutes: numberOr(process.env.LIVE_MINUTES, 10),
       ttsLinesPerRequest: numberOr(process.env.TTS_LINES_PER_REQUEST, 12),
       filePollMs: numberOr(process.env.GEMINI_FILE_POLL_MS, 2000),
+      // How long to wait before one more try when every model said "not responding".
+      retryMs: numberOr(process.env.GEMINI_MEDIA_RETRY_MS, 8000),
       maxRecordingBytes: numberOr(process.env.MAX_RECORDING_MB, 25) * 1024 * 1024,
       maxVideoBytes: numberOr(process.env.MAX_VIDEO_MB, 50) * 1024 * 1024,
       maxPodcastBytes: 15 * 1024 * 1024,

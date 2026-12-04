@@ -36,10 +36,27 @@ export async function keyFor(user, { ownOnly = false } = {}) {
 
 // One generateContent request, trying each model in turn while they are busy or out of quota.
 // body: an object, or (model) => object when models need different shapes.
-export async function generate(models, body, { key, timeoutMs = 120_000 }) {
+// When every model that was tried answered "busy / not responding" (Google's 500/503, or a dropped
+// connection), that is usually a passing overload: wait a little and go round once more. Seen live
+// 2026-12-05 on a 1-hour YouTube video that worked when tried again. Quota, timeouts and refusals
+// are not retried (a timeout has already waited minutes).
+export async function generate(models, body, opts) {
+  try {
+    return await generatePass(models, body, opts);
+  } catch (err) {
+    if (!err.passing) throw err;
+    console.warn(`AI busy on every model (${err.code}); trying once more in ${media().retryMs} ms`);
+    await new Promise((r) => { setTimeout(r, media().retryMs); });
+    return generatePass(models, body, opts);
+  }
+}
+
+async function generatePass(models, body, { key, timeoutMs = 120_000 }) {
   let first = null;
+  let allBusy = true;
+  const failed = (err) => { first ??= err; if (err.code !== 'ai_unavailable') allBusy = false; };
   for (const model of models) {
-    if (key.shared && await isExhausted(model)) continue;
+    if (key.shared && await isExhausted(model)) { allBusy = false; continue; }
     let res;
     try {
       res = await fetcher(`${base()}/v1beta/models/${model}:generateContent`, {
@@ -47,14 +64,14 @@ export async function generate(models, body, { key, timeoutMs = 120_000 }) {
         body: JSON.stringify(typeof body === 'function' ? body(model) : body), signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
-      first ??= new AiError(err.name === 'TimeoutError' ? 'ai_timeout' : 'ai_unavailable', { detail: err.message });
+      failed(new AiError(err.name === 'TimeoutError' ? 'ai_timeout' : 'ai_unavailable', { detail: err.message }));
       continue;
     }
     if (key.shared) await noteRequest(model);
     if (!res.ok) {
       const err = await httpError(res, model);
       if (err.code === 'ai_quota_exhausted' && key.shared) await noteExhausted(model);
-      first ??= err;
+      failed(err);
       if (SWITCH.includes(err.code)) { console.warn(`AI ${err.code} on ${model}; trying the next model`); continue; }
       throw err;
     }
@@ -62,12 +79,14 @@ export async function generate(models, body, { key, timeoutMs = 120_000 }) {
     const cand = j.candidates?.[0];
     if (!cand?.content?.parts?.length) {
       if (j.promptFeedback?.blockReason || /SAFETY|PROHIBITED|BLOCK/.test(cand?.finishReason ?? '')) throw new AiError('ai_blocked');
-      first ??= new AiError('ai_empty');
+      failed(new AiError('ai_empty'));
       continue;
     }
     return { parts: cand.content.parts, model, usage: { input: j.usageMetadata?.promptTokenCount ?? 0, output: j.usageMetadata?.candidatesTokenCount ?? 0 } };
   }
-  throw first ?? new AiError('ai_quota_exhausted', { detail: 'every model has used up its daily quota' });
+  if (!first) throw new AiError('ai_quota_exhausted', { detail: 'every model has used up its daily quota' });
+  if (allBusy) first.passing = true;
+  throw first;
 }
 const textOf = (parts) => parts.map((p) => (p.thought ? '' : p.text ?? '')).join('').trim();
 
