@@ -1,9 +1,9 @@
 // Every feature area outside the chat, with a line on each of its tabs and a short "about" panel
 // (what it does, things to try, good to know). Used by FeatureShell for the Explore rail, the page
 // header, the tab cards and the side panel. Copy rules (CLAUDE.md): short, specific, no hype, and
-// only what the feature really does.
+// only what the feature really does. A tab's optional Icon (Lucide) replaces the emoji in its label.
 import {
-  Bookmark, Brain, Clapperboard, Compass, Gamepad2, GraduationCap, History, Lamp, MessagesSquare, Rocket, Star, Trash2, Workflow,
+  Bookmark, Brain, Clapperboard, Headphones, ImageIcon, Mic, MonitorPlay, Webcam, Compass, Gamepad2, GraduationCap, History, Lamp, MessagesSquare, Rocket, Star, Trash2, Workflow,
 } from 'lucide-react';
 
 export const AREAS = [
@@ -64,11 +64,11 @@ export const AREAS = [
     key: 'studio', href: '/studio', name: 'Studio', Icon: Clapperboard,
     blurb: 'Voice, camera and media: live help, recordings, podcasts, videos and pictures.',
     tabs: {
-      live: { blurb: 'Talk while you show', what: 'Point your camera or share your screen and talk; Lumen answers out loud as you go.', try: ['Camera on a textbook diagram: “Explain this”', 'Share a tab: “What does this error mean?”'], note: 'Tick “Save the transcript as a chat” to keep it.' },
-      recorder: { blurb: 'Lectures and meetings to notes', what: 'Record or upload audio; you get a transcript with times, a summary and action items.', try: ['Record 30 seconds explaining Newton’s first law'], note: 'Transcribed in the language that was spoken.' },
-      podcast: { blurb: 'Two voices talk it through', what: 'Turns a chat, a PDF or pasted notes into a short two-host audio episode.', try: ['Pick your physics PDF chat, 2 minutes, English'], note: 'Takes about a minute to make.' },
-      video: { blurb: 'Summary with timestamps', what: 'A YouTube link or a clip up to 50 MB becomes a summary with chapters you can click.', try: ['A 5–15 minute lecture on YouTube'], note: 'Long videos take longer; you get a notification when it is ready.' },
-      pictures: { blurb: 'Make pictures from words', what: 'Describe a picture and Lumen makes it. With your own Gemini key you can also edit and combine pictures.', try: ['A cartoon tea stall in Darjeeling at sunrise', 'A watercolour of a yellow taxi in Kolkata rain'], note: 'Without a key, pictures come from Pollinations; only your description is sent.' },
+      live: { Icon: Webcam, blurb: 'Talk while you show', what: 'Point your camera or share your screen and talk; Lumen answers out loud as you go.', try: ['Camera on a textbook diagram: “Explain this”', 'Share a tab: “What does this error mean?”'], note: 'Tick “Save the transcript as a chat” to keep it.' },
+      recorder: { Icon: Mic, blurb: 'Lectures and meetings to notes', what: 'Record or upload audio; you get a transcript with times, a summary and action items.', try: ['Record 30 seconds explaining Newton’s first law'], note: 'Transcribed in the language that was spoken.' },
+      podcast: { Icon: Headphones, blurb: 'Two voices talk it through', what: 'Turns a chat, a PDF or pasted notes into a short two-host audio episode.', try: ['Pick your physics PDF chat, 2 minutes, English'], note: 'Takes about a minute to make.' },
+      video: { Icon: MonitorPlay, blurb: 'Summary with timestamps', what: 'A YouTube link or a clip up to 50 MB becomes a summary with chapters you can click.', try: ['A 5–15 minute lecture on YouTube'], note: 'Long videos take longer; you get a notification when it is ready.' },
+      pictures: { Icon: ImageIcon, blurb: 'Make pictures from words', what: 'Describe a picture and Lumen makes it. With your own Gemini key you can also edit and combine pictures.', try: ['A cartoon tea stall in Darjeeling at sunrise', 'A watercolour of a yellow taxi in Kolkata rain'], note: 'Without a key, pictures come from Pollinations; only your description is sent.' },
     },
   },
   {

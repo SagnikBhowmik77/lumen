@@ -2,14 +2,13 @@
 // The frame for every feature area outside the chat (Studio, Learn, For India, …):
 //   - an Explore rail on wide screens, so every area is one click away (as in the chat sidebar);
 //   - a page header with the area's icon, name and one line on what it is for;
-//   - the tabs as cards that say what each tool does (the line under each label is hidden from screen
-//     readers, so tab names stay the plain labels that the browser tests and screen readers rely on);
+//   - pill tabs with a sliding indicator and the tab's Lucide icon;
 //   - the tool itself, with an "About this tool" panel beside it on wide screens (below it on
 //     narrow ones): what it does, things to try (copy with one click) and one thing worth knowing.
 // Copy lives in lib/explore.js.
 import Link from 'next/link';
 import { ArrowLeft, Check, Copy, Lightbulb, MessageSquare } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { area as areaOf, AREAS } from '@/lib/explore';
 import { cn, Logo } from '@/components/ui';
 
@@ -43,12 +42,47 @@ function ExploreRail({ current }) {
   );
 }
 
-// Tab cards split into even rows (7 tabs: 4 + 3, never 6 + 1) and fill the width. Static class
-// strings so Tailwind keeps them: sm = phone landscape/tablet, xl = laptop, 2xl = wide screens.
-const SM = { 1: 'sm:grid-cols-1', 2: 'sm:grid-cols-2', 3: 'sm:grid-cols-3', 4: 'sm:grid-cols-2', 5: 'sm:grid-cols-3', 6: 'sm:grid-cols-3', 7: 'sm:grid-cols-4', 8: 'sm:grid-cols-4' };
-const XL = { 1: 'xl:grid-cols-1', 2: 'xl:grid-cols-2', 3: 'xl:grid-cols-3', 4: 'xl:grid-cols-4', 5: 'xl:grid-cols-5', 6: 'xl:grid-cols-6', 7: 'xl:grid-cols-4', 8: 'xl:grid-cols-4' };
-const XXL = { 7: '2xl:grid-cols-7', 8: '2xl:grid-cols-8' };
-const tabCols = (n) => (n > 8 ? 'sm:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]' : cn(SM[n], XL[n], XXL[n]));
+// A leading emoji in a tab label gives way to the tab's Lucide icon (lib/explore.js) where it has one.
+const EMOJI_LEAD = /^(?:[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}️‍]\s*)+/u;
+
+// Pill tabs with an indicator that slides to the open tab. Scrolls sideways on narrow screens.
+function TabBar({ area: a, tabs, tab, onTab, label, badges }) {
+  const list = useRef(null);
+  const [ind, setInd] = useState(null);
+  useEffect(() => {
+    const el = list.current;
+    if (!el) return undefined;
+    const place = () => {
+      const on = el.querySelector('[aria-selected="true"]');
+      setInd(on ? { left: on.offsetLeft, width: on.offsetWidth } : null);
+    };
+    place();
+    const ro = new ResizeObserver(place);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [tab, tabs.length, badges]);
+  useEffect(() => { list.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }, [tab]);
+  return (
+    <div className="-mx-4 mt-6 overflow-x-auto px-4 sm:mx-0 sm:px-0 [scrollbar-width:none]">
+      <div ref={list} role="tablist" aria-label={label} className="relative inline-flex min-w-max gap-1 rounded-2xl border border-line bg-surface-1 p-1 shadow-xs">
+        {ind && <span aria-hidden className="absolute inset-y-1 rounded-xl border border-lumen-500/40 bg-surface-3 shadow-sm transition-[left,width] duration-slow ease-out motion-reduce:transition-none" style={{ left: ind.left, width: ind.width }} />}
+        {tabs.map(([t, text]) => {
+          const on = tab === t;
+          const TabIcon = a.tabs?.[t]?.Icon;
+          return (
+            <button key={t} role="tab" type="button" aria-selected={on} onClick={() => onTab(t)}
+              className={cn('relative z-[1] inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-4 text-sm transition-colors duration-base ease-out focus-visible:shadow-ring focus-visible:outline-none',
+                on ? 'font-semibold text-ink' : 'font-medium text-ink-2 hover:bg-ink/[0.04] hover:text-ink')}>
+              {TabIcon && <TabIcon aria-hidden className={cn('h-4 w-4 shrink-0 transition-colors duration-base', on ? 'text-lumen-600 dark:text-lumen-400' : 'text-ink-3')} />}
+              {TabIcon ? text.replace(EMOJI_LEAD, '') : text}
+              {badges?.[t] > 0 && <span className="tabular rounded-full bg-lumen-500 px-1.5 text-2xs font-semibold leading-4 text-stone-950">{badges[t]}</span>}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 function TryItem({ text }) {
   const [done, setDone] = useState(false);
@@ -102,8 +136,9 @@ function AboutPanel({ about }) {
  * @param stats     optional [[value, label]] shown under the header line
  * @param title     optional heading text (e.g. translated); defaults to the area's name
  * @param blurb     optional line under the heading; defaults to the area's blurb
+ * @param tool      the tab lays out its own controls, results and tips (no About panel beside it)
  */
-export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, off = null, actions = null, badges = null, stats = null, title = null, blurb = null, children }) {
+export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, off = null, actions = null, badges = null, stats = null, title = null, blurb = null, tool = false, children }) {
   const a = areaOf(key);
   const hasTabs = Array.isArray(tabs);
   const about = hasTabs ? a.tabs?.[tab] : a.about;
@@ -112,7 +147,7 @@ export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, o
     <div className="flex min-h-dvh bg-bg">
       <ExploreRail current={key} />
       <main className="min-w-0 flex-1">
-        <div className="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-5 sm:px-6 lg:px-10 lg:pt-8">
+        <div className="mx-auto w-full max-w-[1440px] px-4 min-[2200px]:max-w-[1720px] pb-16 pt-5 sm:px-6 lg:px-10 lg:pt-8">
           {/* Narrow screens: no rail, so the way back sits on top. */}
           <div className="mb-5 flex items-center gap-3 lg:hidden">
             <Link href="/"><Logo /></Link>
@@ -144,29 +179,16 @@ export default function FeatureShell({ area: key, tabs, tab, onTab, tabsLabel, o
             <div className="mt-8">{off}</div>
           ) : (
             <>
-              {hasTabs && (
-                <div role="tablist" aria-label={tabsLabel ?? a.name}
-                  className={cn('-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:overflow-visible sm:px-0', tabCols(tabs.length))}>
-                  {tabs.map(([t, label]) => {
-                    const on = tab === t;
-                    return (
-                      <button key={t} role="tab" type="button" aria-selected={on} onClick={() => onTab(t)}
-                        className={cn('group shrink-0 rounded-xl border px-3.5 py-2.5 text-left transition duration-base ease-out focus-visible:shadow-ring focus-visible:outline-none',
-                          on ? 'border-lumen-500/60 bg-lumen-500/[0.08] shadow-xs' : 'border-line bg-surface-2 hover:-translate-y-px hover:border-line-strong hover:shadow-sm')}>
-                        <span className={cn('flex items-center gap-1.5 whitespace-nowrap text-sm', on ? 'font-semibold text-ink' : 'font-medium text-ink-2 group-hover:text-ink')}>
-                          {label}
-                          {badges?.[t] > 0 && <span className="tabular rounded-full bg-lumen-500 px-1.5 text-2xs font-semibold leading-4 text-stone-950">{badges[t]}</span>}
-                        </span>
-                        {a.tabs?.[t]?.blurb && <span aria-hidden className="mt-0.5 hidden truncate text-xs text-ink-3 sm:block">{a.tabs[t].blurb}</span>}
-                      </button>
-                    );
-                  })}
+              {hasTabs && <TabBar area={a} tabs={tabs} tab={tab} onTab={onTab} label={tabsLabel ?? a.name} badges={badges} />}
+              {tool ? (
+                // Tool pages (Studio): the tool lays out its own controls, stage, results and tips.
+                <div role={hasTabs ? 'tabpanel' : undefined} className="mt-6 min-w-0">{children}</div>
+              ) : (
+                <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-8">
+                  <div role={hasTabs ? 'tabpanel' : undefined} className="min-w-0">{children}</div>
+                  <AboutPanel about={about} />
                 </div>
               )}
-              <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_19rem] xl:gap-8">
-                <div role={hasTabs ? 'tabpanel' : undefined} className="min-w-0">{children}</div>
-                <AboutPanel about={about} />
-              </div>
             </>
           )}
         </div>

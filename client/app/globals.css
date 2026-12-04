@@ -88,6 +88,25 @@ html.low-data .glass { backdrop-filter: none; background: rgb(var(--surface-2));
   text-align: center; font-size: 0.875rem; line-height: 1.5; color: rgb(var(--ink-2)); text-wrap: balance; }
 .empty-state::before { content: "✦"; display: grid; place-items: center; margin: 0 auto 0.875rem; width: 2.75rem; height: 2.75rem; border-radius: 0.875rem;
   border: 1px solid rgb(var(--lumen-500) / 0.25); background: rgb(var(--lumen-500) / 0.1); color: rgb(var(--lumen-500)); font-size: 1.1rem; }
+/* Tool stage (Studio): the big preview area. A faint dot grid and a slow drifting accent glow, so an
+   empty stage looks ready rather than blank. The drift stops under reduced motion and low data. */
+.stage { position: relative; isolation: isolate; background-color: rgb(var(--surface-1)); }
+.stage::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(rgb(var(--line) / calc(var(--line-a) * 1.6)) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%); mask-image: radial-gradient(ellipse 75% 70% at 50% 45%, #000 30%, transparent 100%); }
+.stage::after { content: ''; position: absolute; inset: -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(32% 38% at 30% 30%, rgb(var(--lumen-500) / 0.13), transparent 70%), radial-gradient(30% 34% at 72% 70%, rgb(var(--lumen-300) / 0.08), transparent 70%);
+  animation: stage-drift 18s ease-in-out infinite alternate; }
+@keyframes stage-drift { from { transform: translate3d(-4%, -3%, 0) scale(1); } to { transform: translate3d(5%, 4%, 0) scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .stage::after { animation: none; } }
+html.low-data .stage::after { animation: none; }
+.stage-orb { display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 1.25rem; color: rgb(var(--lumen-500));
+  background: linear-gradient(160deg, rgb(var(--lumen-500) / 0.18), rgb(var(--lumen-500) / 0.06)); border: 1px solid rgb(var(--lumen-500) / 0.28);
+  box-shadow: 0 0 0 8px rgb(var(--lumen-500) / 0.05), 0 12px 40px -8px rgb(var(--lumen-500) / 0.35); }
+/* A placeholder while something is being made: a soft sheen moving across. */
+.shimmer-card { background: linear-gradient(100deg, rgb(var(--ink) / 0.04) 30%, rgb(var(--ink) / 0.10) 50%, rgb(var(--ink) / 0.04) 70%); background-size: 200% 100%; animation: shimmer 1.6s linear infinite; }
+@keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .shimmer-card { animation: none; } }
 /* Spotlight: a soft glow that follows the pointer on cards (desktop only; --mx / --my set in JS). */
 .spotlight { position: relative; }
 @media (hover: hover) and (pointer: fine) {

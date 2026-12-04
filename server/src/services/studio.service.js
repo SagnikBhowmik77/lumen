@@ -319,12 +319,12 @@ export async function videoToChat(user, id) {
 
 const serializeImage = (g) => ({ id: String(g._id), prompt: g.prompt, note: g.note, url: signedUrl(g.upload), uploadId: String(g.upload), edited: g.edited.map(String), createdAt: g.createdAt });
 
-export async function makePicture(user, { prompt, editIds = [] }) {
+export async function makePicture(user, { prompt, editIds = [], aspect = 'square' }) {
   await checkDaily(GeneratedImage, user, 'images');
   const sources = await Upload.find({ _id: { $in: editIds }, owner: user._id, mime: /^image\// }, { _id: 1 }).lean();
   if (sources.length !== new Set(editIds.map(String)).size) throw new HttpError(404, 'image_not_found', 'One of the pictures to edit is missing');
   const images = await Promise.all(sources.map((s) => readImage(s._id)));
-  const r = await gm.makeImage(user, { prompt, images });
+  const r = await gm.makeImage(user, { prompt, images, aspect });
   const mime = imageType(r.data) ?? r.mime;
   if (!/^image\/(png|jpeg|webp|gif)$/.test(mime)) throw new HttpError(502, 'ai_failed', 'The picture came back in a format Lumen cannot keep');
   const up = await Upload.create({ owner: user._id, name: `${clip(prompt, 60).replace(/[\\/\r\n\t]/g, ' ')}.${mime.split('/')[1]}`, mime, purpose: 'generated', size: r.data.length, data: r.data });

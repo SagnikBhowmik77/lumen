@@ -8,7 +8,7 @@
 //     GET /podcasts/:id · DELETE /podcasts/:id
 //   Videos: POST /videos {url, language} or multipart (file, language) · GET /videos · GET /videos/:id
 //     DELETE /videos/:id · POST /videos/:id/chat
-//   Pictures (own key): POST /images {prompt, editIds} · GET /images · DELETE /images/:id
+//   Pictures (own key): POST /images {prompt, editIds, aspect} · GET /images · DELETE /images/:id
 import { Router } from 'express';
 import multer from 'multer';
 import { z } from 'zod';
@@ -69,7 +69,7 @@ export function studioRouter() {
   router.post('/videos/:id/chat', vid, id, async (req, res) => res.json(await studio.videoToChat(req.user, req.valid.params.id)));
 
   const img = requireFeature('image_studio');
-  router.post('/images', img, aiLimit, validate({ body: z.object({ prompt: z.string().trim().min(3).max(2000), editIds: z.array(objectId).max(3).default([]) }) }), track('image_make'),
+  router.post('/images', img, aiLimit, validate({ body: z.object({ prompt: z.string().trim().min(3).max(2000), editIds: z.array(objectId).max(3).default([]), aspect: z.enum(['square', 'portrait', 'landscape']).default('square') }) }), track('image_make'),
     async (req, res) => res.status(201).json({ image: await studio.makePicture(req.user, req.valid.body) }));
   router.get('/images', img, async (req, res) => res.json({ images: await studio.listPictures(req.user) }));
   router.delete('/images/:id', img, id, async (req, res) => { await studio.deletePicture(req.user, req.valid.params.id); res.status(204).end(); });

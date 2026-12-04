@@ -43,8 +43,8 @@ test('live: starts with a one-use token, answers, and the transcript is saved as
   await fakeLive(page);
   await signUp(page, 'Live Roy');
   await page.goto('/studio?tab=live');
-  await expect(page.getByRole('button', { name: '📷 Camera' })).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', { name: '● Start live' }).click();
+  await expect(page.getByRole('button', { name: 'Camera', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Start live' }).click();
   await expect(page.getByText(/Listening — just talk · \d+:\d\d left/)).toBeVisible();
   await page.getByLabel('Type instead').fill('What colour is this?');
   await page.getByRole('button', { name: 'Send', exact: true }).click();
@@ -55,7 +55,7 @@ test('live: starts with a one-use token, answers, and the transcript is saved as
   const sent = await page.evaluate(() => window.__liveSent);
   expect(sent[0].url).toContain('BidiGenerateContentConstrained?access_token=auth_tokens%2Fe2e-one-use');
   await expect.poll(async () => (await page.evaluate(() => window.__liveSent)).some((s) => s.kind === 'video')).toBe(true);
-  await page.getByRole('button', { name: '■ End' }).click();
+  await page.getByRole('button', { name: 'End', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Ended. 2 line(s) of transcript');
   await page.getByRole('link', { name: 'open the chat' }).click();
   await expect(page.getByText('Transcript of the live camera session:')).toBeVisible();
@@ -67,12 +67,12 @@ test('recorder: an uploaded recording becomes notes with action items, and a cha
   await page.getByLabel('Recording title').fill('History class');
   await page.getByLabel('Choose a recording').setInputFiles({ name: 'class.webm', mimeType: 'audio/webm', buffer: Buffer.alloc(3000, 1) });
   const notes = page.getByRole('region', { name: 'Recording notes' });
-  await expect(notes).toContainText('✅ Ready', { timeout: 20_000 });
+  await expect(notes).toContainText('Ready', { timeout: 20_000 });
   await expect(notes).toContainText('Chapter 4 is due on Monday');
   await expect(notes).toContainText('Read chapter 4 · Monday');
   await notes.getByText('Transcript').click();
   await expect(notes).toContainText('[00:02] Speaker 1: Read chapter 4 by Monday.');
-  await notes.getByRole('button', { name: '💬 Ask about it in a chat' }).click();
+  await notes.getByRole('button', { name: 'Ask about it in a chat' }).click();
   await notes.getByRole('link', { name: 'Open the chat' }).click();
   await expect(page.getByText('Notes from my lecture: History class')).toBeVisible();
 });
@@ -85,7 +85,7 @@ test('podcast: pasted notes become a two-voice episode with audio and a script',
   await page.getByLabel('Podcast language').selectOption('bn');
   await page.getByRole('button', { name: 'Make the episode' }).click();
   const ep = page.getByRole('listitem', { name: 'Plants and light' });
-  await expect(ep).toContainText('✅ Ready', { timeout: 20_000 });
+  await expect(ep).toContainText('Ready', { timeout: 20_000 });
   await expect(ep).toContainText('বাংলা');
   await expect(ep.getByLabel('Play Plants and light')).toBeVisible();
   await ep.getByText('Script (6 lines)').click();

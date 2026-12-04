@@ -237,7 +237,13 @@ test('pictures: free from Pollinations without a key (no editing); refused when 
   const asked = new URL(free[0].url);
   assert.equal(decodeURIComponent(asked.pathname.split('/').pop()), 'a cartoon tea stall in Darjeeling');
   assert.equal(asked.searchParams.get('nologo'), 'true');
+  assert.deepEqual([asked.searchParams.get('width'), asked.searchParams.get('height')], ['1024', '1024']);
   assert.ok(!free[0].headers['x-goog-api-key'], 'no key goes to Pollinations');
+  // A shape: portrait is taller than wide.
+  assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a Kolkata tram in the rain', aspect: 'portrait' } })).status, 201);
+  const tall = new URL(free.at(-1).url);
+  assert.deepEqual([tall.searchParams.get('width'), tall.searchParams.get('height')], ['768', '1024']);
+  assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'x y z', aspect: 'round' } })).status, 400);
   const img0 = await fetch(t.base + made0.body.image.url);
   assert.equal(img0.headers.get('content-type'), 'image/jpeg');
   // Editing needs Gemini: an honest message, nothing sent anywhere.
@@ -267,13 +273,17 @@ test('pictures: free from Pollinations without a key (no editing); refused when 
   assert.equal(made.status, 201);
   assert.equal(calls[0].headers['x-goog-api-key'], 'own-key-abcd');
   assert.deepEqual(calls[0].body.generationConfig.responseModalities, ['TEXT', 'IMAGE']);
+  assert.equal(calls[0].body.generationConfig.imageConfig, undefined);
+  assert.equal((await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'a wide river', aspect: 'landscape' } })).status, 201);
+  assert.equal(calls.at(-1).body.generationConfig.imageConfig.aspectRatio, '4:3');
+  await GeneratedImage.deleteOne({ prompt: 'a wide river' });
   assert.equal(made.body.image.note, 'Here you go');
   const img = await fetch(t.base + made.body.image.url);
   assert.equal(img.headers.get('content-type'), 'image/png');
   // Edit: the earlier picture goes with the prompt.
   const edit = await t.api('POST', '/api/studio/images', { token: me.token, body: { prompt: 'make it night', editIds: [made.body.image.uploadId] } });
   assert.equal(edit.status, 201);
-  assert.equal(calls[1].body.contents[0].parts[0].inlineData.mimeType, 'image/png');
+  assert.equal(calls.at(-1).body.contents[0].parts[0].inlineData.mimeType, 'image/png');
   const other = await signUp('Ravi');
   // Someone else's picture can't be used, whatever their key.
   assert.equal((await t.api('POST', '/api/studio/images', { token: other.token, body: { prompt: 'x y z', editIds: [made.body.image.uploadId] } })).body.error.code, 'image_not_found');

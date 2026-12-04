@@ -225,8 +225,12 @@ export async function watchVideo(user, { youtubeUrl, buffer, mime, name, prompt 
 // edit pictures, so editing still needs the person's own Gemini key.
 export const freeImagesOn = () => Boolean(media().freeImagesUrl);
 
-async function freeImage(prompt) {
-  const url = `${media().freeImagesUrl}/${encodeURIComponent(prompt.slice(0, 900))}?${new URLSearchParams({ width: '1024', height: '1024', nologo: 'true', safe: 'true', seed: String(Math.floor(Math.random() * 1e9)) })}`;
+// Picture shapes: pixel sizes for Pollinations, the aspectRatio setting for Gemini.
+const SHAPES = { square: [1024, 1024, '1:1'], portrait: [768, 1024, '3:4'], landscape: [1024, 768, '4:3'] };
+
+async function freeImage(prompt, aspect) {
+  const [width, height] = SHAPES[aspect] ?? SHAPES.square;
+  const url = `${media().freeImagesUrl}/${encodeURIComponent(prompt.slice(0, 900))}?${new URLSearchParams({ width: String(width), height: String(height), nologo: 'true', safe: 'true', seed: String(Math.floor(Math.random() * 1e9)) })}`;
   let res;
   try {
     res = await fetcher(url, { headers: { accept: 'image/*' }, signal: AbortSignal.timeout(media().freeImagesTimeoutMs) });
@@ -238,15 +242,15 @@ async function freeImage(prompt) {
   return { mime, data: Buffer.from(await res.arrayBuffer()), note: '', model: 'pollinations' };
 }
 
-export async function makeImage(user, { prompt, images = [] }) {
+export async function makeImage(user, { prompt, images = [], aspect = 'square' }) {
   if (!media().imagesOnSharedKey && freeImagesOn() && !(await ownKeyFor(user))) {
     if (images.length) throw new HttpError(403, 'needs_own_key', 'Editing pictures needs your own Gemini key (Settings → AI key, with billing on in Google AI Studio). Making new pictures works without one.');
-    return freeImage(prompt);
+    return freeImage(prompt, aspect);
   }
   const key = await keyFor(user, { ownOnly: !media().imagesOnSharedKey });
   const r = await generate(media().image, {
     contents: [{ parts: [...images.map((i) => ({ inlineData: { mimeType: i.mime, data: i.data.toString('base64') } })), { text: prompt }] }],
-    generationConfig: { responseModalities: ['TEXT', 'IMAGE'] },
+    generationConfig: { responseModalities: ['TEXT', 'IMAGE'], ...(aspect !== 'square' && SHAPES[aspect] && { imageConfig: { aspectRatio: SHAPES[aspect][2] } }) },
   }, { key, timeoutMs: 180_000 });
   const img = r.parts.find((p) => p.inlineData && /^image\//.test(p.inlineData.mimeType))?.inlineData;
   if (!img) throw new AiError('ai_empty', { message: 'No picture came back. Try describing it differently.' });
