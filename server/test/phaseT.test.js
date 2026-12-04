@@ -219,6 +219,29 @@ test('farmer: a 7-day forecast with spraying advice; mandi prices only with a da
   assert.ok(!JSON.stringify(m).includes('test-data-gov-key'), 'the key is never sent back');
 });
 
+test('farmer: in production mandi prices go through the Mumbai relay, with the key in a header', async () => {
+  const me = await signUp();
+  const calls = [];
+  __setIndiaFetch(async (url, opts) => {
+    calls.push({ url, opts });
+    return jsonResponse(200, { records: [{ state: 'West Bengal', district: 'Jalpaiguri', market: 'Dhupguri', commodity: 'Potato', variety: 'Jyoti', grade: 'FAQ', arrival_date: '03/12/2026', min_price: '1400', max_price: '1600', modal_price: '1500' }] });
+  });
+  const before = { ...config.india };
+  config.india.dataGovKey = 'test-data-gov-key';
+  config.india.mandiRelay = 'https://lumen.example/relay/mandi';
+  try {
+    const m = (await t.api('GET', '/api/india/farmer/mandi?state=West%20Bengal&commodity=Potato', { token: me.token })).body;
+    assert.deepEqual(m.prices.map((p) => [p.market, p.date, p.modal]), [['Dhupguri', '2026-12-03', 1500]]);
+    const q = new URL(calls[0].url);
+    assert.equal(q.origin + q.pathname, 'https://lumen.example/relay/mandi');
+    assert.equal(q.searchParams.get('filters[commodity]'), 'Potato');
+    assert.ok(!calls[0].url.includes('test-data-gov-key'), 'the key is not in the relay address');
+    assert.equal(calls[0].opts.headers['x-data-gov-key'], 'test-data-gov-key');
+  } finally {
+    Object.assign(config.india, before);
+  }
+});
+
 test('farmer: when Open-Meteo answers 429, the forecast comes from wttr.in instead', async () => {
   const me = await signUp();
   const urls = [];

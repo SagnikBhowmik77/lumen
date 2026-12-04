@@ -28,7 +28,19 @@ export const config = {
   // Phase R: Notion (a public integration). Off until both values are set. Google Calendar, Gmail
   // and Drive use the Google sign-in client above, with extra scopes.
   // Phase T: mandi prices from data.gov.in (a free key from data.gov.in → My account). Off while empty.
-  india: { dataGovKey: (process.env.DATA_GOV_IN_KEY || '').trim() },
+  // data.gov.in refuses connections from outside India (checked 2026-12-04: refused from the US and
+  // Germany, answers from Mumbai), and this API runs in Oregon. So mandi requests go through the
+  // web app's /relay/mandi, which Vercel runs in Mumbai. MANDI_RELAY_URL overrides; "off" calls directly.
+  // By default the relay is used whenever the web app is on https (production), never locally.
+  india: {
+    dataGovKey: (process.env.DATA_GOV_IN_KEY || '').trim(),
+    mandiRelay: (() => {
+      const set = (process.env.MANDI_RELAY_URL || '').trim();
+      if (set) return set === 'off' ? '' : set;
+      const app = (process.env.APP_URL || '').replace(/\/+$/, '');
+      return app.startsWith('https://') ? `${app}/relay/mandi` : '';
+    })(),
+  },
   // Phase X: Razorpay. Only rzp_test_ keys work unless RAZORPAY_ALLOW_LIVE=true (charging real money is
   // the owner's decision). Prices in paise; a plan lasts periodDays.
   billing: {

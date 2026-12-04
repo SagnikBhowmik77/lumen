@@ -292,9 +292,9 @@ export async function sendIndiaReminder({ id, n }) {
 // ---------------------------------------------------------------------------------------------
 // Farmer: weather and mandi prices
 
-async function getJson(url, what) {
+async function getJson(url, what, headers = undefined) {
   let r;
-  try { r = await fetcher(url, { signal: AbortSignal.timeout(15_000) }); } catch { throw new HttpError(502, 'service_unavailable', `${what} is not answering right now`); }
+  try { r = await fetcher(url, { signal: AbortSignal.timeout(15_000), ...(headers && { headers }) }); } catch { throw new HttpError(502, 'service_unavailable', `${what} is not answering right now`); }
   if (!r.ok) throw new HttpError(502, 'service_unavailable', `${what} answered ${r.status}`);
   return r.json();
 }
@@ -366,11 +366,16 @@ export const mandiConfigured = () => Boolean(config.india.dataGovKey);
 
 export async function mandiPrices({ state, district = '', commodity = '' }) {
   if (!mandiConfigured()) throw new HttpError(503, 'not_configured', 'Mandi prices are not set up on this server yet (they need a free data.gov.in key)');
-  const params = new URLSearchParams({ 'api-key': config.india.dataGovKey, format: 'json', limit: '100', 'filters[state.keyword]': state });
+  const params = new URLSearchParams({ format: 'json', limit: '100', 'filters[state.keyword]': state });
   if (district) params.set('filters[district]', district);
   if (commodity) params.set('filters[commodity]', commodity);
   return cached(`mandi:${state}:${district}:${commodity}`.toLowerCase(), 30 * 60_000, async () => {
-    const j = await getJson(`${MANDI}?${params}`, 'data.gov.in');
+    // Through the Mumbai relay (see config.india.mandiRelay) the key travels in a header, so it never
+    // appears in the relay's request logs; called directly, data.gov.in wants it in the query.
+    const relay = config.india.mandiRelay;
+    const j = relay
+      ? await getJson(`${relay}?${params}`, 'data.gov.in', { 'x-data-gov-key': config.india.dataGovKey })
+      : await getJson(`${MANDI}?${new URLSearchParams({ 'api-key': config.india.dataGovKey, ...Object.fromEntries(params) })}`, 'data.gov.in');
     const toIso = (d) => { const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(d ?? ''); return m ? `${m[3]}-${m[2]}-${m[1]}` : d; };
     const prices = (j.records ?? []).map((r) => ({
       market: r.market, district: r.district, commodity: r.commodity, variety: r.variety, grade: r.grade, date: toIso(r.arrival_date),
