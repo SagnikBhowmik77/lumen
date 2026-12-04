@@ -24,7 +24,7 @@ function TimePage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="time" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/time?tab=${t}`)} tabsLabel="Memory and time"
+    <FeatureShell area="time" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/time?tab=${t}`)} tabsLabel="Memory and time" tool={['reminders', 'letters', 'digest', 'journal']}
       off={<p className="empty-state">These tools are switched off on this site.</p>}>
       {tab === 'timeline' && <TimelineTab />}
       {tab === 'reminders' && <RemindersTab />}
