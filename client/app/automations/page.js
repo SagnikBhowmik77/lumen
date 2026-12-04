@@ -12,14 +12,16 @@ import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useSite } from '@/lib/site';
 import { Markdown } from '@/lib/markdown';
+import { Bot, CalendarClock, Workflow } from 'lucide-react';
 import { Button, Splash } from '@/components/ui';
 import { RichMarkdown } from '@/components/Rich';
+import { ExampleCard, Examples, Panel, PromptChips, StageEmpty, ToolLayout, field, muted, tile } from '@/components/ToolKit';
 
-const card = 'rounded-xl border border-line bg-surface-2 p-4';
-const input = 'w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm dark:border-stone-700 dark:bg-stone-950';
-const select = input.replace('w-full ', '');
+const card = 'rounded-2xl border border-line bg-surface-2 p-5 shadow-xs';
+const input = field;
+const select = 'rounded-xl border border-line bg-surface-1 px-3 py-2 text-sm text-ink transition hover:border-line-strong focus:border-lumen-500/60 focus:shadow-ring focus:outline-none';
 const empty = 'empty-state';
-const small = 'text-xs text-stone-500';
+const small = 'text-xs text-ink-3';
 const linkBtn = 'text-sm text-lumen-700 underline disabled:opacity-50 dark:text-lumen-300';
 const when = (d) => (d ? new Date(d).toLocaleString(dateLocale(), clockOpts({ timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })) : '—');
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -101,40 +103,44 @@ function SchedulesTab() {
     try { await api(`/api/automations/schedules/${s.id}`, { method: 'DELETE' }); setList((l) => l.filter((x) => x.id !== s.id)); } catch (err) { setMsg(err.message); }
   }
 
-  return (
-    <div aria-label="Scheduled prompts" className="space-y-3">
-      <form onSubmit={save} className={`${card} space-y-2`} aria-label="New scheduled prompt">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-semibold">⏰ New scheduled prompt</h2>
-          <select aria-label="Start from an idea" value="" onChange={(e) => { const idea = SCHEDULE_IDEAS[Number(e.target.value)]; if (idea) setForm({ ...NEW_SCHEDULE, ...idea }); }} className={`${select} text-xs`}>
-            <option value="">Ideas…</option>
-            {SCHEDULE_IDEAS.map((i, n) => <option key={i.title} value={n}>{i.title}</option>)}
-          </select>
-        </div>
-        <input aria-label="Name" required maxLength={80} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Name, e.g. Morning news" className={input} />
-        <textarea aria-label="Prompt" required minLength={3} maxLength={2000} rows={3} value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} placeholder="What should Lumen do each time?" className={input} />
+  const applyIdea = (idea) => setForm({ ...NEW_SCHEDULE, ...idea });
+  const controls = (
+    <Panel as="form" onSubmit={save} aria-label="New scheduled prompt" title="New scheduled prompt" Icon={CalendarClock}
+      action={(
+        <select aria-label="Start from an idea" value="" onChange={(e) => { const idea = SCHEDULE_IDEAS[Number(e.target.value)]; if (idea) applyIdea(idea); }} className={`${select} h-8 py-0 text-xs`}>
+          <option value="">Ideas…</option>
+          {SCHEDULE_IDEAS.map((i, n) => <option key={i.title} value={n}>{i.title}</option>)}
+        </select>
+      )}>
+      <div className="space-y-4">
+        <input aria-label="Name" required maxLength={80} value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="Name, e.g. Morning news" className={field} />
+        <textarea aria-label="Prompt" required minLength={3} maxLength={2000} rows={5} value={form.prompt} onChange={(e) => setForm({ ...form, prompt: e.target.value })} placeholder="What should Lumen do each time?" className={field} />
         <RepeatPicker idPrefix="sched" value={form.repeat} onChange={(repeat) => setForm({ ...form, repeat })} />
-        <div className="flex flex-wrap items-center gap-2 text-sm">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={form.withNews} onChange={(e) => setForm({ ...form, withNews: e.target.checked })} />Include today’s headlines (Google News, India)</label>
+        <div className="space-y-2 text-sm">
+          <label className="flex items-center gap-2 text-ink-2"><input type="checkbox" className="accent-lumen-500" checked={form.withNews} onChange={(e) => setForm({ ...form, withNews: e.target.checked })} />Include today’s headlines (Google News, India)</label>
           {form.withNews && (
-            <>
-              <select aria-label="News language" value={form.news.language} onChange={(e) => setForm({ ...form, news: { ...form.news, language: e.target.value } })} className={select}>
+            <div className="grid grid-cols-2 gap-2">
+              <select aria-label="News language" value={form.news.language} onChange={(e) => setForm({ ...form, news: { ...form.news, language: e.target.value } })} className={field}>
                 <option value="en">English</option><option value="bn">বাংলা</option><option value="hi">हिन्दी</option>
               </select>
-              <input aria-label="News topic" maxLength={60} value={form.news.topic} onChange={(e) => setForm({ ...form, news: { ...form.news, topic: e.target.value } })} placeholder="Topic (optional)" className={`${select} w-40`} />
-            </>
+              <input aria-label="News topic" maxLength={60} value={form.news.topic} onChange={(e) => setForm({ ...form, news: { ...form.news, topic: e.target.value } })} placeholder="Topic (optional)" className={field} />
+            </div>
           )}
         </div>
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={busy === 'save'}>{busy === 'save' ? 'Saving…' : 'Save schedule'}</Button>
-          <span className={small}>Each run is sent in its own chat, uses one message of your daily limit, and you get a notification.</span>
-        </div>
-      </form>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      {list === null ? <p className={small}>Loading…</p> : list.length === 0 ? <p className={empty}>No scheduled prompts yet.</p> : (
+        <Button type="submit" size="lg" className="w-full" disabled={busy === 'save'}>{busy === 'save' ? 'Saving…' : 'Save schedule'}</Button>
+        <p className={muted}>Each run is sent in its own chat, uses one message of your daily limit, and you get a notification.</p>
+      </div>
+    </Panel>
+  );
+  return (
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      {list === null ? <p className={small}>Loading…</p> : list.length === 0 ? (
+        <StageEmpty Icon={CalendarClock} title="No scheduled prompts yet." body="Lumen runs a prompt for you every day, on weekdays or on the days you pick, and each answer arrives in its own chat with a notification." />
+      ) : (
         <ul className="space-y-2">
           {list.map((s) => (
-            <li key={s.id} className={card} aria-label={s.title}>
+            <li key={s.id} className={tile} aria-label={s.title}>
               <div className="flex flex-wrap items-start gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{s.title} {s.news && <span className="ml-1 rounded bg-stone-100 px-1.5 text-xs dark:bg-stone-800">📰 {s.news.language}{s.news.topic ? ` · ${s.news.topic}` : ''}</span>}</p>
@@ -151,7 +157,21 @@ function SchedulesTab() {
           ))}
         </ul>
       )}
-    </div>
+      {list !== null && (
+        <Examples title="Ideas to schedule" note="“Use this” fills the form; nothing is saved until you press Save.">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
+            {SCHEDULE_IDEAS.map((i) => (
+              <ExampleCard key={i.title} className="flex flex-col gap-2">
+                <p className="font-medium text-ink">{i.title}</p>
+                <p className="line-clamp-3 text-ink-2">{i.prompt}</p>
+                <p className="mt-auto flex items-center justify-between gap-2 text-xs text-ink-3">{describeRepeat(i.repeat)}
+                  <Button size="xs" variant="outline" onClick={() => applyIdea(i)}>Use this</Button></p>
+              </ExampleCard>
+            ))}
+          </div>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -286,17 +306,20 @@ function WorkflowsTab() {
   }
   const edit = (w) => setForm({ id: w.id, name: w.name, steps: w.steps, repeatOn: Boolean(w.repeat), repeat: w.repeat ?? NEW_WORKFLOW.repeat });
 
-  return (
-    <div aria-label="Workflows" className="space-y-3">
-      {!form ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <Button onClick={() => setForm(NEW_WORKFLOW)}>＋ New workflow</Button>
-          <select aria-label="Start from a template" value="" onChange={(e) => { const tpl = TEMPLATES[Number(e.target.value)]; if (tpl) setForm({ ...NEW_WORKFLOW, name: tpl.name, steps: tpl.steps }); }} className={`${select} text-sm`}>
-            <option value="">Or start from a template…</option>
-            {TEMPLATES.map((tpl, n) => <option key={tpl.name} value={n}>{tpl.name}</option>)}
-          </select>
-        </div>
-      ) : (
+  const applyTemplate = (tpl) => setForm({ ...NEW_WORKFLOW, name: tpl.name, steps: tpl.steps });
+  const controls = !form ? (
+    <Panel title="Chain steps into a workflow" Icon={Workflow}>
+      <div className="space-y-4">
+        <p className="text-sm text-ink-2">Start from a chat, a file, a web page or text, then summarise, translate, make notes or a quiz, and send the result where you want it.</p>
+        <Button size="lg" className="w-full" onClick={() => setForm(NEW_WORKFLOW)}>＋ New workflow</Button>
+        <select aria-label="Start from a template" value="" onChange={(e) => { const tpl = TEMPLATES[Number(e.target.value)]; if (tpl) applyTemplate(tpl); }} className={field}>
+          <option value="">Or start from a template…</option>
+          {TEMPLATES.map((tpl, n) => <option key={tpl.name} value={n}>{tpl.name}</option>)}
+        </select>
+        <p className={muted}>Each AI step uses the AI like a message would. Up to 20 runs a day.</p>
+      </div>
+    </Panel>
+  ) : (
         <form onSubmit={save} className={`${card} space-y-3`} aria-label="Workflow editor">
           <input aria-label="Workflow name" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Workflow name" className={input} />
           <ol className="space-y-2">
@@ -324,12 +347,16 @@ function WorkflowsTab() {
           </div>
           <p className={small}>Each AI step uses the AI like a message would. Up to 20 runs a day.</p>
         </form>
-      )}
-      {msg && <p role="status" className="text-sm">{msg}</p>}
-      {list === null ? <p className={small}>Loading…</p> : list.length === 0 ? <p className={empty}>No workflows yet. Chain steps like “a PDF → a summary → a quiz → a Discord post”.</p> : (
+  );
+  return (
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      {list === null ? <p className={small}>Loading…</p> : list.length === 0 ? (
+        <StageEmpty Icon={Workflow} title="No workflows yet." body="Chain steps like “a PDF → a summary → a quiz → a Discord post”, then run it with one click or on a schedule." />
+      ) : (
         <ul className="space-y-2">
           {list.map((w) => (
-            <li key={w.id} className={card} aria-label={w.name}>
+            <li key={w.id} className={tile} aria-label={w.name}>
               <div className="flex flex-wrap items-center gap-2">
                 <div className="min-w-0 flex-1">
                   <p className="font-medium">{w.name}</p>
@@ -350,7 +377,20 @@ function WorkflowsTab() {
           {runs.slice(0, 10).map((r) => <RunView key={r.id} run={r} />)}
         </section>
       )}
-    </div>
+      {list !== null && !form && (
+        <Examples title="Workflow templates" note="“Use this” opens it in the editor; you choose the chat, file or page.">
+          <div className="grid gap-3 [grid-template-columns:repeat(auto-fill,minmax(260px,1fr))]">
+            {TEMPLATES.map((tpl) => (
+              <ExampleCard key={tpl.name} className="flex flex-col gap-2">
+                <p className="font-medium text-ink">{tpl.name}</p>
+                <ol className="space-y-1 text-ink-2">{tpl.steps.map((s, i) => <li key={i}>{i + 1}. {STEP_LABELS[s.type]}</li>)}</ol>
+                <Button size="xs" variant="outline" className="mt-auto self-end" onClick={() => applyTemplate(tpl)}>Use this</Button>
+              </ExampleCard>
+            ))}
+          </div>
+        </Examples>
+      )}
+    </ToolLayout>
   );
 }
 
@@ -402,20 +442,23 @@ function AgentTab() {
   }
   const earlier = history.filter((h) => h.id !== run?.id);
 
+  const controls = (
+    <Panel as="form" onSubmit={start}>
+      <div className="space-y-4">
+        <label htmlFor="agent-goal" className="flex items-center gap-2.5 text-[0.95rem] font-semibold text-ink">🤖 Give Lumen a bigger task</label>
+        <textarea id="agent-goal" required minLength={5} maxLength={2000} rows={6} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="It plans the steps, searches, reads and calculates, then writes one answer with sources." className={field} />
+        <PromptChips label="Try one" prompts={AGENT_IDEAS} onPick={setGoal} />
+        <Button type="submit" size="lg" className="w-full" disabled={active}>Start</Button>
+        <p className={muted}>Uses one message of your daily limit. Tools: {tools.map((t) => (t.kind === 'mcp' ? t.id.split('.').at(-1) : t.id)).join(', ') || '…'}</p>
+      </div>
+    </Panel>
+  );
   return (
-    <div aria-label="Agent mode" className="space-y-3">
-      <form onSubmit={start} className={`${card} space-y-2`}>
-        <label htmlFor="agent-goal" className="block font-semibold">🤖 Give Lumen a bigger task</label>
-        <textarea id="agent-goal" required minLength={5} maxLength={2000} rows={3} value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="It plans the steps, searches, reads and calculates, then writes one answer with sources." className={input} />
-        <div className="flex flex-wrap gap-1">
-          {AGENT_IDEAS.map((i) => <button key={i} type="button" onClick={() => setGoal(i)} className="rounded-full border border-stone-300 px-2 py-0.5 text-xs hover:bg-stone-100 dark:border-stone-700 dark:hover:bg-stone-800">{i.slice(0, 48)}…</button>)}
-        </div>
-        <div className="flex items-center gap-3">
-          <Button type="submit" disabled={active}>Start</Button>
-          <span className={small}>Uses one message of your daily limit. Tools: {tools.map((t) => (t.kind === 'mcp' ? t.id.split('.').at(-1) : t.id)).join(', ') || '…'}</span>
-        </div>
-      </form>
-      {msg && <p role="status" className="text-sm">{msg}</p>}
+    <ToolLayout controls={controls}>
+      {msg && <p role="status" className="text-sm text-ink-2">{msg}</p>}
+      {!run && (
+        <StageEmpty Icon={Bot} title="The plan and the answer will appear here" body="You see each step as it happens: what Lumen searched, read or worked out, and then one answer that names its sources." />
+      )}
       {run && (
         <section className={`${card} space-y-2`} aria-label="Agent task" aria-live="polite">
           <div className="flex items-center gap-2">
@@ -449,7 +492,7 @@ function AgentTab() {
           </ul>
         </section>
       )}
-    </div>
+    </ToolLayout>
   );
 }
 
@@ -633,7 +676,7 @@ function AutomationsPage() {
   useEffect(() => { if (user === null) router.replace('/login'); }, [user, router]);
   if (!user) return <Splash />;
   return (
-    <FeatureShell area="automations" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/automations?tab=${t}`)} tabsLabel="Automations"
+    <FeatureShell area="automations" tabs={tabs} tab={tab} onTab={(t) => router.replace(`/automations?tab=${t}`)} tabsLabel="Automations" tool={['scheduled', 'workflows', 'agent']}
       off={<p className={empty}>Automations are switched off on this site.</p>}>
       {tab === 'scheduled' && <SchedulesTab />}
       {tab === 'workflows' && <WorkflowsTab />}
