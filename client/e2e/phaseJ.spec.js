@@ -81,6 +81,7 @@ test('catch me up, decide with a poll, shared to-dos and a bill split', async ({
   const bill = friend.getByRole('dialog', { name: 'Split a bill' });
   await bill.getByLabel('Bill text').fill('Biryani 600\nKebab 400\nGST 100');
   await bill.getByRole('button', { name: 'Read the bill' }).click();
+  await expect(bill.getByLabel('Shares')).toBeVisible(); // the dialog grows (and re-centres) when the shares arrive
   await bill.getByLabel('Asha Das had Kebab').uncheck({ force: true });
   await bill.getByLabel('Who paid').selectOption('Ravi Sen');
   await expect(bill.getByLabel('Shares')).toContainText('₹330 → owes Ravi ₹330');

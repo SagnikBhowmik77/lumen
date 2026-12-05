@@ -254,7 +254,7 @@ export function BillDialog({ chatId, people, me, onClose, onPosted }) {
                   <tr key={i} className="border-t border-stone-100 dark:border-stone-800">
                     <td className="py-1">{it.name}</td><td className="py-1 text-right tabular-nums">{it.amount}</td>
                     <td className="py-1 pl-3"><div className="flex flex-wrap gap-1">{people.map((p) => (
-                      <label key={p} className={`${small} cursor-pointer ${who[i]?.includes(p) ? 'border-lumen-500 bg-lumen-50 dark:bg-lumen-700/20' : 'opacity-60'}`}>
+                      <label key={p} className={`${small} relative cursor-pointer ${who[i]?.includes(p) ? 'border-lumen-500 bg-lumen-50 dark:bg-lumen-700/20' : 'opacity-60'}`}>
                         <input type="checkbox" className="sr-only" aria-label={`${p} had ${it.name}`} checked={Boolean(who[i]?.includes(p))} onChange={() => toggle(i, p)} />{p.split(' ')[0]}
                       </label>
                     ))}</div></td>
